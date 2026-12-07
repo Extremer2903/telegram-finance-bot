@@ -1,0 +1,26 @@
+# Copy to wrangler.toml and fill in your own values. Never commit real ids or secrets.
+name = "finbot-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "GasGate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GasGate"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "finbot-queue"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Apps Script web app URL, no query string:
+EXEC_URL = "<YOUR_APPS_SCRIPT_EXEC_URL>"
+# hex SHA-256 of your webhook secret (compute locally: printf %s "$SECRET" | sha256sum)
+K_SHA256 = "<SHA256_OF_WEBHOOK_SECRET>"
