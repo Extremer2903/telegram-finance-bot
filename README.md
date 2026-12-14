@@ -45,6 +45,9 @@ flowchart LR
 - Income/expense categories, essential vs. luxury classification, business-expense tracking with profit calculation.
 - Multiple family members with invite codes; per-user honorifics; notifications to the other member on each entry.
 - Commands: `/today`, `/week`, `/month` summaries, `/budget`, `/nhac` (reminders), `/undo`, `/advise`, `/themthanhvien` + `/join` (invite a family member).
+- `/danhgia`: 30 days after a big purchase (default from 1.000.000đ; not savings, debt repayment or bills) the bot
+  asks only the member who entered it, in that member's private chat, to rate it from 1 to 5. `/danhgia` shows which
+  kinds of spending are regretted most; `/danhgia muc 2tr` changes the threshold.
 - Gemini fallback for text the rules can't parse, and receipt-photo reading. The bot always asks the user to
   confirm the extracted amount, category and date before saving. Only the single message or photo is sent to Gemini,
   never the ledger.
@@ -65,9 +68,12 @@ flowchart LR
    | `BOT_USERNAME` | `<your bot username>` |
    | `GEMINI_API_KEY` | `<optional, Gemini free-tier key>` |
    | `HONORIFICS` | `<optional JSON {"<telegram user id>": "anh"}>` |
+   | `ALLOWED` | `<optional comma-separated Telegram user ids; everyone else is refused, except /join>` |
 
    `WEBHOOK_SECRET` is generated automatically on first run if missing.
 5. Deploy → Web app (Execute as: me; access: anyone), then run `goLive('<your /exec URL>')` once from the editor.
+   The first person to send `/start` becomes the owner of the book; anyone else needs an invite code from
+   `/themthanhvien`.
 6. Optional proxy: copy `proxy/wrangler.toml.example` to `proxy/wrangler.toml`, fill in your own values, create the D1 database and apply `proxy/schema.sql`, then
    `npx wrangler deploy` and point the Telegram webhook at the Worker.
 
@@ -76,7 +82,7 @@ Secrets are only ever stored in Script Properties or Worker secrets, never in th
 ## Tests
 
 ```bash
-npm test        # 363 tests, no network
+npm test        # 376 tests, no network
 npm run check   # syntax check of all Apps Script modules and the Worker
 ```
 
