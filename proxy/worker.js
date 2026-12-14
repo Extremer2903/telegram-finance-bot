@@ -1,11 +1,11 @@
-// Test-only proxy for Finbot Apps Script. Do not point @ExampleFinanceBot here.
+// Optional queue proxy in front of the Finbot Apps Script web app (see README, Setup step 6).
 // Telegram gets 200 once the update is held by the GasGate Durable Object (binding GATE),
 // which forwards it to Apps Script in update_id order per chat, at most 2 calls at a time, up to
 // 5 queued updates of one chat per call ({"batch": [...]}, answered "batch:ok,retry,skip"), and
 // retries a failed try 5 times (5 s .. 45 s apart, alone) before marking it lost. Apps Script dedups
 // by update_id. D1 (binding DB) records every update that needed a retry (pending, delivered,
 // lost) and parks updates while the gate is unreachable; the 1-minute cron hands those back.
-// Bindings: EXEC_URL (Apps Script /exec, no query), DB (D1 finbot-queue), FAULT_UPDATE_IDS (optional, test only):
+// Bindings: EXEC_URL (Apps Script /exec, no query), DB (D1 finbot-queue), FAULT_UPDATE_IDS (optional, testing only, leave unset in production):
 // "id,id:n" makes the first n forwards of that update fail without calling
 // Apps Script (n defaults to 2; n >= 6 ends in "lost").
 // K_SHA256 (plain_text): hex SHA-256 of the webhook secret. A request whose ?k= (or ?secret=)
