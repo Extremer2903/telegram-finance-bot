@@ -8,6 +8,12 @@ optionally sits behind a small **Cloudflare Worker + Durable Object** queue so T
 > Built by a non-programmer. The owner (an ex-HR lead in Ho Chi Minh City) specified the product and reviewed
 > the results while a team of Grok Bots wrote, tested and reviewed the code. See [How it was built](#how-it-was-built).
 
+## Why this exists
+
+I want to help people manage their finances more effectively and avoid being scammed by scammers who use AI.
+This bot is free for everyone. Next on the roadmap is a scam check: forward a suspicious message, link or
+transfer request and get a clear warning before you send money.
+
 ## Problem
 
 Family bookkeeping apps are either too heavy to keep up or lock the data away. This bot keeps the data in a
