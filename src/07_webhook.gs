@@ -116,19 +116,33 @@ Finbot.Webhook = (function () {
     store.markSeen(updateId);
   }
 
+  /** Removes the bot token from a text (error messages quote request URLs). */
+  function redactToken(text, token) {
+    text = String(text == null ? '' : text);
+    if (token) text = text.split(String(token)).join('<token>');
+    return text.replace(/\/bot\d+:[A-Za-z0-9_-]+/g, '/bot<token>');
+  }
+
   function telegramCall(token, method, payload) {
     if (typeof UrlFetchApp === 'undefined') {
       if (Finbot._telegramCalls) Finbot._telegramCalls.push({ method: method, payload: payload });
       return { ok: true, result: {} };
     }
     var url = 'https://api.telegram.org/bot' + token + '/' + method;
-    var res = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify(payload || {}),
-      muteHttpExceptions: true,
-      followRedirects: true
-    });
+    var res;
+    try {
+      res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(payload || {}),
+        muteHttpExceptions: true,
+        followRedirects: true
+      });
+    } catch (fetchErr) {
+      // A network error or timeout message quotes the URL, which carries the bot token.
+      // Callers log it or keep its first 80 characters in _notify, so drop the token here.
+      throw new Error(redactToken(String(fetchErr && fetchErr.message || fetchErr), token));
+    }
     var body = res.getContentText();
     var parsed;
     try { parsed = JSON.parse(body); } catch (e) { parsed = { ok: false, description: 'non-json' }; }
@@ -290,12 +304,10 @@ Finbot.Webhook = (function () {
       return [];
     }
     if (chat.type !== 'private' && String(text).charAt(0) !== '/') return [];
-    if (!isAllowed(frm.id) && String(text).split(/\s+/)[0].replace(/@.*$/, '').toLowerCase() !== '/join') {
-      // Optional allow-list. /join still goes through so an invited person can enter
-      // if An put them on ALLOWED later; if ALLOWED is set, reject others.
-      if (allowedList()) return Finbot.personalizeAll([Finbot.REJECT_TEXT], frm.id);
-    }
-    if (allowedList() && !isAllowed(frm.id) && !String(text).toLowerCase().replace(/@\w+/, '').startsWith('/join')) {
+    // Optional allow-list (Script Property ALLOWED). When it is set, people not on it get the
+    // reject text, except /join, so an invited person who is on the list later can still enter.
+    if (allowedList() && !isAllowed(frm.id) &&
+        String(text).split(/\s+/)[0].replace(/@.*$/, '').toLowerCase() !== '/join') {
       return Finbot.personalizeAll([Finbot.REJECT_TEXT], frm.id);
     }
     return app.handle(frm.id, chat.id, name, text, chat.type || 'private');
@@ -660,7 +672,8 @@ Finbot.Webhook = (function () {
     processCallback: processCallback,
     send: send,
     telegramCall: telegramCall,
-    isAllowed: isAllowed
+    isAllowed: isAllowed,
+    redactToken: redactToken
   };
 })();
 
