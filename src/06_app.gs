@@ -4,13 +4,13 @@
  */
 var Finbot = Finbot || {};
 
-Finbot.START_TEXT = "👋 {{E}} chào {{u}} {name}! {{E}} là <b>Finbot tài chính</b> — trợ lý ghi thu chi của gia đình mình.\n\n✍️ <b>Ghi nhanh</b>: {{u}} cứ nhắn như nói chuyện:\n• <code>ăn trưa 50k</code> • <code>cafe 35.000</code> • <code>đổ xăng 1tr2</code>\n• <code>lương +15tr</code> • <code>+2tr thưởng</code>\n(số không có đơn vị như <code>ăn sáng 30</code> được hiểu là 30.000đ)\n\n📊 /today /week /month — báo cáo\n💰 /budget 10tr — đặt ngân sách tháng\n🧠 /advise — lời khuyên • 💎 /xaxi — chi tiêu xa xỉ\n⏰ /nhac 5 tiền nhà 5tr — nhắc đóng tiền\n🏪 /von, /ban, /kd, /kdthang, /ton — sổ mua bán (lãi tính theo từng món)\n👨‍👩‍👧 /themthanhvien — mời người nhà dùng chung sổ\n\n{{U}} gõ /help để xem hướng dẫn đầy đủ nhé.";
-Finbot.HELP_TEXT = "📖 <b>HƯỚNG DẪN ĐẦY ĐỦ</b>\n\n<b>1. Ghi chi tiêu / thu nhập</b>\nNhắn: <i>nội dung + số tiền</i>. Đơn vị: k, nghìn/ngàn, tr/triệu, củ, tỷ; chấm/phẩy đều được (<code>35.000</code>, <code>1,5tr</code>, <code>2tr5</code> = 2.500.000đ).\nThu nhập: thêm dấu <code>+</code> hoặc dùng từ lương/thưởng/thu/nhận… Dấu <code>-</code> ép thành khoản chi.\nBot tự xếp danh mục: ăn uống, cà phê & đồ uống, di chuyển, hóa đơn & nhà ở, sức khỏe, giáo dục, gia đình, mua sắm, giải trí & du lịch, làm đẹp, quà tặng, tiết kiệm & đầu tư, trả nợ, khác.\n📸 Gửi <b>ảnh hoá đơn</b> (hoặc câu {{e}} chưa hiểu): {{e}} nhờ Gemini đọc rồi hỏi lại, {{u}} bấm Lưu mới ghi.\n\n<b>2. Báo cáo</b>\n/today • /week (7 ngày qua) • /month (kèm chi theo từng người) • /recent (5 khoản gần nhất)\n/undo — xóa khoản <i>{{u}}</i> vừa ghi (cả sổ cá nhân lẫn kinh doanh)\n\n<b>3. Ngân sách</b>\n/budget 10tr — đặt ngân sách chi tiêu tháng (dùng chung cả nhà)\n/budget — xem tình hình • /budget xoa — bỏ ngân sách\nBot cảnh báo khi dùng 80% và 100%.\n\n<b>4. Phân tích</b>\n/advise — lời khuyên dựa trên chính số liệu của {{u}}\n/xaxi — chi tiêu không thiết yếu (mua sắm, giải trí, làm đẹp; ăn uống, cà phê & đồ uống chỉ tính khi một khoản trên 3 triệu)\n\n<b>5. Nhắc hẹn đóng tiền</b> (gửi lúc 8:00 sáng)\n/nhac 5 tiền nhà 5tr — ngày 5 hằng tháng\n/nhac 20/11 đóng học 3tr — một lần\n/nhac — xem danh sách • /nhac xoa 3 — xóa nhắc số 3\n\n<b>6. Mua bán</b> (tách riêng sổ cá nhân, lãi tính theo từng món)\n/von 3tr4 Huawei watch fit 5 pro — nhập món mới, bot cấp <b>mã món</b> (vd M1005)\n/von 6tr6 bộ artisan 4 món … — nhập món có số lượng 4\n/von 50k ship M1005 — chi phí liên quan, cộng vào giá vốn món M1005\n/ban 3tr7 Huawei watch — bot tự nhận món đang tồn khớp tên (hoặc ghi rõ M1005); <code>2 món</code>, <code>cả bộ</code> = số lượng bán\n/gan M1005 — gắn khoản bán vừa ghi vào món nếu bot chưa nhận ra\n/kd — hôm nay • /kdthang — tháng này: lợi nhuận thực = doanh thu − giá vốn <i>hàng đã bán</i>; hàng chưa bán là tồn kho, không phải lỗ • /ton — hàng tồn\n/thuonghieu — từ điển thương hiệu (tự nhận BHX = Bách Hoá Xanh…)\n\n<b>7. Dùng chung với người nhà</b>\n/themthanhvien — chủ sổ tạo mã mời (dùng 1 lần, hạn 24 giờ)\nNgười nhà gửi <code>/join MÃ</code> để vào sổ chung • /thanhvien — xem thành viên";
+Finbot.START_TEXT = "👋 {{E}} chào {{u}} {name}! {{E}} là <b>Finbot tài chính</b> — trợ lý ghi thu chi của gia đình mình.\n\n✍️ <b>Ghi nhanh</b>: {{u}} cứ nhắn như nói chuyện:\n• <code>ăn trưa 50k</code> • <code>cafe 35.000</code> • <code>đổ xăng 1tr2</code>\n• <code>lương +15tr</code> • <code>+2tr thưởng</code> • <code>bán 500 usd được 12tr5</code>\n(số không có đơn vị như <code>ăn sáng 30</code> được hiểu là 30.000đ)\n\n📊 /homnay /tuan /thang (/today /week /month) — báo cáo\n🔍 /tim grab — tra cứu khoản chi • 📈 /tongket — tóm tắt tuần\n💰 /ngansach 10tr (/budget) — đặt ngân sách tháng\n🧠 /goiy (/advise) — lời khuyên • 💎 /xaxi — chi tiêu xa xỉ\n⏰ /nhac 5 tiền nhà 5tr — nhắc đóng tiền\n🏪 /von, /ban, /kd, /kdthang, /ton, /mon — sổ mua bán\n👨‍👩‍👧 /themthanhvien — mời người nhà dùng chung sổ\n\n{{U}} gõ /help (hoặc /huongdan) để xem hướng dẫn đầy đủ nhé.";
+Finbot.HELP_TEXT = "📖 <b>HƯỚNG DẪN ĐẦY ĐỦ</b>\n\n<b>1. Ghi chi tiêu / thu nhập</b>\nNhắn: <i>nội dung + số tiền</i>. Đơn vị: k, nghìn/ngàn, tr/triệu, củ, tỷ, nửa triệu/củ; chấm/phẩy đều được (<code>35.000</code>, <code>1,5tr</code>, <code>2tr5</code> = 2.500.000đ). Ghi lùi ngày: <code>hôm qua</code>, <code>tối qua</code>, <code>18/11</code>.\nThu nhập: thêm dấu <code>+</code> hoặc dùng từ lương/thưởng/thu/nhận/bán đồ/được trả… Dấu <code>-</code> ép thành khoản chi.\n{{E}} tự xếp danh mục: ăn uống, cà phê &amp; đồ uống, di chuyển, hóa đơn &amp; nhà ở, sức khỏe, giáo dục, gia đình, mua sắm, giải trí &amp; du lịch, làm đẹp, quà tặng, tiết kiệm &amp; đầu tư, trả nợ, khác.\n📸 Gửi <b>ảnh hoá đơn</b> hoặc <b>ảnh chuyển khoản</b> (hoặc câu {{e}} chưa hiểu): {{e}} nhờ Gemini đọc rồi hỏi lại, {{u}} bấm Lưu mới ghi.\n\n<b>2. Báo cáo &amp; tra cứu</b>\n/today (/homnay) • /week (/tuan) • /month [tháng] (/thang 11, /thang truoc) • /recent [số] (/gannhat)\n/tim từ_khoá — tìm khoản trong tháng (<code>/tim all từ_khoá</code> tìm cả sổ) • /tongket — tóm tắt tuần\n/undo (/hoantac) — xóa khoản <i>{{u}}</i> vừa ghi (hoặc bấm nút ↩️ Hoàn tác / 🔄 Đổi danh mục ngay dưới tin xác nhận)\n\n<b>3. Ngân sách</b>\n/budget 10tr (/ngansach) — đặt ngân sách chi tiêu tháng (dùng chung cả nhà)\n/budget — xem tình hình • /budget xoa — bỏ ngân sách\n{{E}} cảnh báo 1 lần cho cả nhà khi vừa chạm 80% và 100%.\n\n<b>4. Phân tích</b>\n/advise (/goiy) — lời khuyên dựa trên chính số liệu của {{u}}\n/xaxi — chi tiêu không thiết yếu (mua sắm từ 1 triệu, giải trí, làm đẹp; ăn uống, cà phê &amp; đồ uống chỉ tính khi một khoản trên 3 triệu)\n\n<b>5. Nhắc hẹn đóng tiền</b> (gửi lúc 8:00 sáng)\n/nhac 5 tiền nhà 5tr — ngày 5 hằng tháng\n/nhac 20/11 đóng học 3tr — một lần\n/nhac — xem danh sách • /nhac xoa 3 — xóa nhắc số 3\n\n<b>6. Mua bán</b> (tách riêng sổ cá nhân, lãi tính theo từng món)\n/von 3tr4 Huawei watch fit 5 pro — nhập món mới, {{e}} cấp <b>mã món</b> (vd M1005)\n/von 6tr6 bộ artisan 4 món … — nhập món có số lượng 4 (hỗ trợ ghi ngày như <code>hôm qua</code>, <code>18/11</code>)\n/von 50k ship M1005 — chi phí liên quan, cộng vào giá vốn món M1005\n/ban 3tr7 Huawei watch — {{e}} tự nhận món đang tồn khớp tên (hoặc ghi rõ M1005); <code>2 món</code>, <code>cả bộ</code> = số lượng bán\n/gan M1005 — gắn khoản bán vừa ghi vào món nếu {{e}} chưa nhận ra\n/kd — hôm nay • /kdthang [tháng] — báo cáo kinh doanh tháng • /ton — hàng tồn (kèm số ngày tồn) • /mon M1005 — chi tiết 1 món\n/thuonghieu — từ điển thương hiệu (tự nhận BHX = Bách Hoá Xanh…)\n\n<b>7. Dùng chung với người nhà</b>\n/themthanhvien — chủ sổ tạo mã mời (dùng 1 lần, hạn 24 giờ)\nNgười nhà gửi <code>/join MÃ</code> để vào sổ chung • /thanhvien — xem thành viên";
 Finbot.NO_AMOUNT_TEXT = '🤔 {{E}} chưa thấy số tiền trong tin nhắn. Ví dụ: <code>ăn trưa 50k</code> hoặc ' +
   '<code>lương +15tr</code>. {{U}} gõ /help để xem hướng dẫn nhé.';
 Finbot.AI_FAIL_TEXT = '😥 Xin lỗi {{u}}, {{e}} không đọc được {what} lúc này. {{U}} gõ tay giúp {{e}} nhé, ví dụ: <code>ăn trưa 50k</code>.';
 Finbot.REJECT_TEXT = "🔒 Đây là bot tài chính riêng của một gia đình nên {{e}} chưa thể phục vụ {{u}}.\nNếu {{u}} được mời, {{u}} gửi giúp {{e}} <code>/join MÃ_MỜI</code> nhé.";
-Finbot.COMMANDS = [["start", "Bắt đầu / xem hướng dẫn"], ["today", "Báo cáo thu chi hôm nay"], ["week", "Báo cáo 7 ngày qua"], ["month", "Báo cáo tháng này"], ["undo", "Xóa khoản vừa ghi"], ["recent", "5 khoản gần nhất"], ["budget", "Đặt ngân sách tháng"], ["advise", "Lời khuyên tài chính"], ["xaxi", "Phân tích chi tiêu xa xỉ"], ["nhac", "Thêm nhắc hẹn đóng tiền"], ["ban", "Ghi doanh thu bán hàng"], ["von", "Ghi chi phí kinh doanh"], ["kd", "Báo cáo kinh doanh hôm nay"], ["kdthang", "Báo cáo kinh doanh tháng"], ["ton", "Hàng tồn kho (mã món, vốn còn nằm)"], ["gan", "Gắn khoản bán vừa ghi vào một mã món"], ["thuonghieu", "Từ điển thương hiệu: tra / thêm / xóa"], ["help", "Hướng dẫn đầy đủ"]];
+Finbot.COMMANDS = [["start", "Bắt đầu / xem hướng dẫn"], ["today", "Báo cáo thu chi hôm nay (/homnay)"], ["week", "Báo cáo 7 ngày qua (/tuan)"], ["month", "Báo cáo tháng (/thang [tháng])"], ["tim", "Tìm khoản chi theo từ khoá"], ["tongket", "Tóm tắt tuần này"], ["undo", "Xóa khoản vừa ghi (/hoantac)"], ["recent", "Các khoản gần nhất (/gannhat)"], ["budget", "Đặt ngân sách tháng (/ngansach)"], ["advise", "Lời khuyên tài chính (/goiy)"], ["xaxi", "Phân tích chi tiêu xa xỉ"], ["nhac", "Thêm nhắc hẹn đóng tiền"], ["ban", "Ghi doanh thu bán hàng"], ["von", "Ghi chi phí kinh doanh"], ["kd", "Báo cáo kinh doanh hôm nay"], ["kdthang", "Báo cáo kinh doanh tháng"], ["ton", "Hàng tồn kho (kèm số ngày tồn)"], ["mon", "Chi tiết 1 mã món kinh doanh"], ["gan", "Gắn khoản bán vừa ghi vào mã món"], ["thuonghieu", "Từ điển thương hiệu: tra / thêm / xóa"], ["help", "Hướng dẫn đầy đủ (/huongdan)"]];
 Finbot.EXTRA_COMMANDS = [["themthanhvien", "Tạo mã mời người nhà dùng chung"], ["join", "Tham gia sổ chung bằng mã mời"], ["thanhvien", "Xem thành viên sổ chung"]];
 
 Finbot.NEW_ITEM = { _newItem: true };
@@ -221,23 +221,26 @@ Finbot.FinanceApp.prototype._notice = function (m, action, t) {
 /** One message per recipient for this update: [{ user_id, chat_id, text }]. */
 Finbot.FinanceApp.prototype.buildNotices = function () {
   var list = this.notices || [];
-  if (!list.length) return [];
+  var alerts = this.budgetAlerts || [];
+  if (!list.length && !alerts.length) return [];
   var self = this;
-  var m = list[0].m;
+  var m = list.length ? list[0].m : alerts[0].m;
   var line = function (n) {
     var meta = Finbot.Parsing.CATEGORIES[n.t.category];
     var label = meta ? meta[0] : (n.t.biz_category || '');
     return Finbot.NOTIFY_KINDS[n.t.kind] + ' ' + self.e(n.t.note) + ' ' + self.V(n.t.amount) + (label ? ', ' + self.e(label) : '');
   };
   var who = '<b>' + this.e(Finbot.FinanceApp.displayName(m)) + '</b>';
-  var text;
+  var parts = [];
   if (list.length === 1) {
-    text = '🔔 ' + who + (list[0].action === 'undo' ? ' vừa xoá khoản ' : ' vừa ghi ') + line(list[0]);
-  } else {
-    text = '🔔 ' + who + ' vừa ghi ' + list.length + ' khoản:\n' + list.map(function (n) {
+    parts.push('🔔 ' + who + (list[0].action === 'undo' ? ' vừa xoá khoản ' : ' vừa ghi ') + line(list[0]));
+  } else if (list.length > 1) {
+    parts.push('🔔 ' + who + ' vừa ghi ' + list.length + ' khoản:\n' + list.map(function (n) {
       return '• ' + (n.action === 'undo' ? 'xoá ' : '') + line(n);
-    }).join('\n');
+    }).join('\n'));
   }
+  alerts.forEach(function (a) { parts.push(a.text); });
+  var text = parts.join('\n');
   return this.store.listMembers(m.household_id).filter(function (r) {
     return Number(r.user_id) !== Number(m.user_id) && r.chat_id !== '' && r.chat_id != null;
   }).map(function (r) {
@@ -245,7 +248,16 @@ Finbot.FinanceApp.prototype.buildNotices = function () {
   });
 };
 
-Finbot.FinanceApp.prototype.budgetStatusLines = function (hh, justAdded) {
+Finbot.FinanceApp.prototype._budgetAlertKey = function (hh, today) {
+  return 'budget_alert:' + hh + ':' + today.y + '-' + Finbot.pad2(today.m);
+};
+
+Finbot.FinanceApp.prototype._resetBudgetAlert = function (hh) {
+  var key = this._budgetAlertKey(hh, this.clock().date());
+  if (this.store.getKv(key, '')) this.store.setKv(key, '');
+};
+
+Finbot.FinanceApp.prototype.budgetStatusLines = function (hh, justAdded, actor) {
   justAdded = justAdded || 0;
   var b = this.budget(hh);
   if (!b) return [];
@@ -255,19 +267,72 @@ Finbot.FinanceApp.prototype.budgetStatusLines = function (hh, justAdded) {
   var left = b - spent;
   var used = Finbot.pct(spent, b);
   var V = this.V.bind(this);
-  var lines = ['💰 Ngân sách tháng: đã dùng ' + V(spent) + '/' + V(b) + ' (' + Math.round(used) + '%), còn lại ' + V(Math.max(left, 0))];
-  var before = spent - justAdded;
+  var pctRounded = Math.round(used);
+  // Direct views (/budget, /month, /undo) always show full status.
+  if (!justAdded) {
+    var full = ['💰 Ngân sách tháng: đã dùng ' + V(spent) + '/' + V(b) + ' (' + pctRounded + '%), còn lại ' + V(Math.max(left, 0))];
+    if (used >= 100) {
+      var mFull = left < 0 ? '🚨 Đã VƯỢT ngân sách tháng ' + V(-left) : '🚨 Đã dùng hết 100% ngân sách tháng';
+      full.push(mFull + '! Cân nhắc dừng các khoản không cần thiết nhé.');
+    } else if (used >= 80) {
+      full.push('⚠️ Đã dùng trên 80% ngân sách tháng, chi tiêu chậm lại chút nhé.');
+    }
+    return full;
+  }
+  // After an expense: fire the strong alert ONCE per threshold (80% / 100%) per month for the whole household;
+  // subsequent entries stay a compact 1-line summary instead of spamming 2 lines every time.
+  var key = this._budgetAlertKey(hh, today);
+  var lastLevel = parseInt(this.store.getKv(key, '0'), 10) || 0;
+  var newLevel = used >= 100 ? 100 : (used >= 80 ? 80 : 0);
+  if (newLevel > lastLevel) {
+    this.store.setKv(key, String(newLevel));
+    var warn = newLevel >= 100
+      ? ((left < 0 ? '🚨 Đã VƯỢT ngân sách tháng ' + V(-left) : '🚨 Đã dùng hết 100% ngân sách tháng') + '! Cân nhắc dừng các khoản không cần thiết nhé.')
+      : '⚠️ Vừa chạm mốc 80% ngân sách tháng, chi tiêu chậm lại chút nhé.';
+    if (actor) {
+      if (!this.budgetAlerts) this.budgetAlerts = [];
+      this.budgetAlerts.push({
+        m: actor,
+        text: warn + ' (' + V(spent) + '/' + V(b) + ', ' + pctRounded + '%)'
+      });
+    }
+    return [
+      '💰 Ngân sách tháng: đã dùng ' + V(spent) + '/' + V(b) + ' (' + pctRounded + '%), còn lại ' + V(Math.max(left, 0)),
+      warn
+    ];
+  }
   if (used >= 100) {
-    var msg = left < 0 ? '🚨 Đã VƯỢT ngân sách tháng' : '🚨 Đã dùng hết 100% ngân sách tháng';
-    if (left < 0) msg += ' ' + V(-left);
-    lines.push(msg + '! Cân nhắc dừng các khoản không cần thiết nhé.');
-  } else if (used >= 80) {
-    lines.push('⚠️ Đã dùng trên 80% ngân sách tháng, chi tiêu chậm lại chút nhé.');
+    return ['💰 Ngân sách tháng: ' + V(spent) + '/' + V(b) + ' (' + pctRounded + '% — vượt ' + V(Math.max(-left, 0)) + ')'];
   }
-  if (justAdded && before < 0.8 * b && spent >= 0.8 * b && spent < b) {
-    lines[lines.length - 1] = '⚠️ Vừa chạm mốc 80% ngân sách tháng, chi tiêu chậm lại chút nhé.';
+  if (used >= 80) {
+    return ['💰 Ngân sách tháng: ' + V(spent) + '/' + V(b) + ' (' + pctRounded + '%, đã trên 80% — còn ' + V(Math.max(left, 0)) + ')'];
   }
-  return lines;
+  return ['💰 Ngân sách tháng: đã dùng ' + V(spent) + '/' + V(b) + ' (' + pctRounded + '%), còn lại ' + V(Math.max(left, 0))];
+};
+
+/**
+ * Detect an unusually large personal expense (>= 3x the 90-day average for that category, at least 500.000đ,
+ * with >= 3 prior entries in that category, excluding bills/rent/debt). Called BEFORE insertTx so _transactions
+ * is read from the existing tab cache without extra Sheets API calls.
+ */
+Finbot.ANOMALY_SKIP_CATS = { hoa_don: 1, tra_no: 1, tiet_kiem: 1, qua_tang: 1 };
+Finbot.ANOMALY_MIN_AMOUNT = 500000;
+Finbot.ANOMALY_MIN_SAMPLES = 3;
+Finbot.ANOMALY_RATIO = 3;
+
+Finbot.FinanceApp.prototype._anomalyLine = function (hh, category, amount) {
+  if (!amount || amount < Finbot.ANOMALY_MIN_AMOUNT || Finbot.ANOMALY_SKIP_CATS[category]) return null;
+  var today = this.clock().date();
+  var from = today.add({ days: -90 }).isoDate();
+  var prev = this.store.listTx({ household_id: hh, kind: 'expense', category: category, d1: from });
+  if (prev.length < Finbot.ANOMALY_MIN_SAMPLES) return null;
+  var sum = 0;
+  for (var i = 0; i < prev.length; i++) sum += Number(prev[i].amount);
+  var avg = sum / prev.length;
+  if (avg <= 0 || amount < avg * Finbot.ANOMALY_RATIO) return null;
+  var ratio = Math.round((amount / avg) * 10) / 10;
+  var label = (Finbot.Parsing.CATEGORIES[category] || [category])[0];
+  return '📈 Khoản này cao gấp ' + ratio + ' lần mức trung bình nhóm ' + this.e(label) + ' (' + this.V(avg) + ').';
 };
 
 Finbot.FinanceApp.prototype.handle = function (userId, chatId, name, text, chatType) {
@@ -282,6 +347,7 @@ Finbot.FinanceApp.prototype.handle = function (userId, chatId, name, text, chatT
 };
 
 Finbot.FinanceApp.prototype._handle = function (userId, chatId, name, text, chatType) {
+  this.replyMarkup = null;
   text = String(text).trim();
   if (!text) return [];
   var cmd = null, args = '';
@@ -334,8 +400,10 @@ Finbot.FinanceApp.prototype._createOwner = function (userId, chatId, name, chatT
 Finbot.PARSE_ERROR_TEXT = {
   zero: '🤔 Số tiền phải lớn hơn 0 {{u}} nhé.',
   bad_date: '🤔 Ngày <b>{detail}</b> không có thật. {{U}} gõ lại giúp {{e}}, ví dụ: <code>phở 50k 18/11</code>.',
+  future_date: '🤔 Ngày <b>{detail}</b> nằm ở tương lai nên {{e}} chưa ghi thu chi. Nếu {{u}} muốn đặt nhắc đóng tiền, dùng <code>/nhac</code> nhé.',
   multi_date: '🤔 Tin nhắn có nhiều ngày khác nhau. {{U}} tách mỗi ngày một tin giúp {{e}} nhé.',
   foreign: '🤔 {{E}} chưa tự đổi ngoại tệ (<b>{detail}</b>). {{U}} gõ lại số tiền bằng VND giúp {{e}}, ví dụ: <code>ăn tối 2tr5</code>.',
+  foreign_sell: '🤔 {{E}} thấy {{u}} bán ngoại tệ (<b>{detail}</b>) nhưng chưa thấy số VND thực nhận. {{U}} gõ thêm số tiền nhận được giúp {{e}} nhé, ví dụ: <code>bán 500 usd được 12tr5</code>.',
   multi_amount: '🤔 {{E}} thấy nhiều số tiền trong một khoản nên chưa ghi. Nhiều khoản thì {{u}} ngăn bằng dấu phẩy, ví dụ: <code>grab 20k, cơm 40k</code>.'
 };
 /** Entries at or above this amount wait for /xacnhan before being written. */
@@ -412,10 +480,37 @@ Finbot.FinanceApp.prototype.recordEntries = function (m, parsed) {
       if (cats.indexOf(category) < 0) cats.push(category);
     }
   });
-  lines = lines.concat(this.budgetStatusLines(m.household_id, spent));
+  lines = lines.concat(this.budgetStatusLines(m.household_id, spent, m));
   cats.forEach(function (c) { lines = lines.concat(self.catBudgetLines(m.household_id, c)); });
   lines.push('↩️ Ghi nhầm? Mỗi lần gõ /undo xóa một khoản, từ khoản ghi sau cùng.');
   return lines.join('\n');
+};
+
+Finbot.FinanceApp.prototype._txActionMarkup = function (txId) {
+  return {
+    inline_keyboard: [[
+      { text: '🔄 Đổi danh mục', callback_data: 't:c:' + txId },
+      { text: '↩️ Hoàn tác', callback_data: 't:u:' + txId }
+    ]]
+  };
+};
+
+Finbot.FinanceApp.prototype._categoryPickerMarkup = function (prefix, income, backData) {
+  var cats = income
+    ? ['luong', 'thuong', 'thu_khac']
+    : this.expenseCats();
+  var rows = [];
+  for (var i = 0; i < cats.length; i += 2) {
+    var row = [];
+    for (var j = i; j < i + 2 && j < cats.length; j++) {
+      var k = cats[j];
+      var meta = Finbot.Parsing.CATEGORIES[k];
+      row.push({ text: meta[1] + ' ' + meta[0], callback_data: prefix + k });
+    }
+    rows.push(row);
+  }
+  rows.push([{ text: '❌ Huỷ', callback_data: backData }]);
+  return { inline_keyboard: rows };
 };
 
 /** Write one personal entry (typed or confirmed from a Gemini draft) and build the reply. */
@@ -425,7 +520,9 @@ Finbot.FinanceApp.prototype.recordEntry = function (m, kind, amount, category, n
   if (brand && category === 'khac' && Finbot.Parsing.KEYWORDS[brand.spend_category]) {
     category = brand.spend_category;
   }
-  this.addTx(m, kind, amount, category, note, null, day);
+  var anomaly = income ? null : this._anomalyLine(m.household_id, category, amount);
+  var saved = this.addTx(m, kind, amount, category, note, null, day);
+  this.replyMarkup = this._txActionMarkup(saved.id);
   var meta = Finbot.Parsing.CATEGORIES[category];
   var label = meta[0], emoji = meta[1], lux = Finbot.Parsing.isLuxury(category, amount, note);
   var when = day && day !== this.clock().isoDate() ? ' (ngày ' + Finbot.fmtDMY(Finbot.parseIsoDate(day)) + ')' : '';
@@ -436,35 +533,139 @@ Finbot.FinanceApp.prototype.recordEntry = function (m, kind, amount, category, n
     lines = ['✅ Đã ghi <b>chi</b> ' + this.V(amount) + when,
              emoji + ' ' + this.e(label) + ' • ' + this.e(note) + (lux ? ' 💎 (xa xỉ)' : '')];
     if (brand) lines.push('🏷️ ' + this.e(brand.name) + ' (' + this.e(brand.subsector || brand.sector) + ')');
+    if (anomaly) lines.push(anomaly);
   }
-  lines = lines.concat(this.budgetStatusLines(m.household_id, income ? 0 : amount));
+  lines = lines.concat(this.budgetStatusLines(m.household_id, income ? 0 : amount, m));
   if (!income) lines = lines.concat(this.catBudgetLines(m.household_id, category));
-  lines.push('↩️ Ghi nhầm? Gõ /undo');
+  lines.push('↩️ Ghi nhầm? Bấm nút bên dưới hoặc gõ /undo');
   return lines.join('\n');
 };
 
 /**
- * Inline-button answer for a Gemini draft (callback data "d:<s|e|c>:<draftId>").
- * Returns {toast, text} (raw, not personalized) or null for unknown data.
+ * Inline-button answer for Gemini drafts ("d:...") and recorded transactions ("t:...").
+ * Returns {toast, text, markup?, editText?, editMarkup?} (raw, not personalized) or null.
  */
-Finbot.FinanceApp.prototype.handleDraftAction = function (userId, chatId, data) {
-  var mt = /^d:([sec]):(\w{1,40})$/.exec(String(data || ''));
+Finbot.FinanceApp.prototype.handleCallback = function (userId, chatId, data) {
+  var s = String(data || '');
+  if (s.indexOf('t:') === 0) return this.handleTxAction(userId, chatId, s);
+  return this.handleDraftAction(userId, chatId, s);
+};
+
+Finbot.FinanceApp.prototype.handleTxAction = function (userId, chatId, data) {
+  var mt = /^t:([ucsx]):(\d+)(?::([a-z_]+))?$/.exec(String(data || ''));
   if (!mt) return null;
+  var action = mt[1], txId = parseInt(mt[2], 10), newCat = mt[3] || '';
   var m = this.member(userId);
   if (m === null) return { toast: '🔒', text: Finbot.REJECT_TEXT };
-  var draft = Finbot.Gemini.loadDraft(chatId, mt[2]);
+  if (action === 'x') return { toast: 'Đã huỷ', editMarkup: { inline_keyboard: [] } };
+  var tx = this.store.getTx(txId);
+  if (!tx || Number(tx.household_id) !== Number(m.household_id)) {
+    return { toast: 'Không tìm thấy', text: '📭 Khoản này đã được xóa trước đó hoặc không còn tồn tại.' };
+  }
+  if (Number(tx.user_id) !== Number(m.user_id) && m.role !== 'owner') {
+    return { toast: 'Không có quyền', text: '🔒 Chỉ người ghi hoặc chủ sổ mới chỉnh/xóa được khoản này.' };
+  }
+  if (action === 'u') {
+    this.store.deleteTx(tx.id);
+    this._notice(m, 'undo', tx);
+    var kind = { expense: 'chi', income: 'thu', biz_rev: 'doanh thu', biz_cost: 'chi phí KD' }[tx.kind] || tx.kind;
+    var when = tx.ts.slice(8, 10) + '/' + tx.ts.slice(5, 7) + ' ' + tx.ts.slice(11, 16);
+    var lines = ['🗑️ Đã xóa khoản ' + kind + ' ' + this.V(tx.amount) + ' — ' + this.e(tx.note) + ' (' + when + ')'];
+    if (tx.kind === 'expense') lines = lines.concat(this.budgetStatusLines(m.household_id));
+    return { toast: 'Đã xóa', text: lines.join('\n') };
+  }
+  if (action === 'c') {
+    if (tx.kind !== 'expense' && tx.kind !== 'income') {
+      return { toast: 'Không hỗ trợ', text: 'ℹ️ Đổi danh mục chỉ áp dụng cho khoản thu/chi cá nhân.' };
+    }
+    return {
+      toast: 'Chọn danh mục mới',
+      editMarkup: this._categoryPickerMarkup('t:s:' + tx.id + ':', tx.kind === 'income', 't:x:' + tx.id)
+    };
+  }
+  if (action === 's') {
+    if (!Finbot.Parsing.CATEGORIES[newCat]) return { toast: 'Danh mục sai' };
+    var income = tx.kind === 'income';
+    var isIncCat = !!Finbot.Parsing.INCOME_KEYWORDS[newCat];
+    if (income !== isIncCat) return { toast: 'Sai loại danh mục' };
+    this.store.updateTx(tx.id, { category: newCat });
+    var meta = Finbot.Parsing.CATEGORIES[newCat];
+    return {
+      toast: 'Đã đổi danh mục',
+      text: '✅ Đã đổi danh mục khoản <b>' + this.e(tx.note) + '</b> (' + this.V(tx.amount) + ') sang ' + meta[1] + ' <b>' + this.e(meta[0]) + '</b>.'
+    };
+  }
+  return null;
+};
+
+/**
+ * Inline-button answer for a Gemini draft:
+ * - d:s:<id> save, d:e:<id> manual retype, d:c:<id> cancel
+ * - d:m:<id> open quick-edit menu, d:t:<id> toggle Thu/Chi, d:k:<id>:<cat> set category, d:b:<id> back
+ */
+Finbot.FinanceApp.prototype.handleDraftAction = function (userId, chatId, data) {
+  var mt = /^d:([secmtkb]):(\w{1,40})(?::([a-z_]+))?$/.exec(String(data || ''));
+  if (!mt) return null;
+  var action = mt[1], draftId = mt[2], catArg = mt[3] || '';
+  var m = this.member(userId);
+  if (m === null) return { toast: '🔒', text: Finbot.REJECT_TEXT };
+  var draft = Finbot.Gemini.loadDraft(chatId, draftId);
   if (!draft || Number(draft.user_id) !== Number(userId)) {
     return { toast: 'Hết hạn', text: '⌛ Bản nháp này đã hết hạn hoặc đã xử lý rồi {{u}}. {{U}} gửi lại ảnh hoặc gõ khoản đó giúp {{e}} nhé.' };
   }
-  Finbot.Gemini.dropDraft(chatId, mt[2]);
-  if (mt[1] === 'c') return { toast: 'Đã huỷ', text: '🗑️ {{E}} đã huỷ, không ghi khoản này.' };
-  if (mt[1] === 'e') {
+  var draftKb = function (id) {
+    return {
+      inline_keyboard: [
+        [
+          { text: '✅ Lưu', callback_data: 'd:s:' + id },
+          { text: '✏️ Sửa', callback_data: 'd:e:' + id },
+          { text: '❌ Huỷ', callback_data: 'd:c:' + id }
+        ],
+        [{ text: '🔄 Đổi danh mục / Thu-Chi', callback_data: 'd:m:' + id }]
+      ]
+    };
+  };
+  if (action === 'm') {
+    var picker = this._categoryPickerMarkup('d:k:' + draftId + ':', draft.kind === 'income', 'd:b:' + draftId);
+    picker.inline_keyboard.unshift([{
+      text: draft.kind === 'income' ? '💸 Đổi sang Chi tiêu' : '💵 Đổi sang Thu nhập',
+      callback_data: 'd:t:' + draftId
+    }]);
+    return { toast: 'Chọn mục cần đổi', editMarkup: picker };
+  }
+  if (action === 'b') {
+    return { toast: 'Quay lại', editText: this.draftText(draft, !!draft.photo), markup: draftKb(draftId) };
+  }
+  if (action === 't') {
+    draft.kind = draft.kind === 'income' ? 'expense' : 'income';
+    draft.category = Finbot.Parsing.categorize(draft.note + ' ' + (draft.merchant || ''), draft.kind === 'income');
+    Finbot.Gemini.saveDraft(chatId, draftId, draft);
+    return {
+      toast: draft.kind === 'income' ? 'Đã đổi sang Thu' : 'Đã đổi sang Chi',
+      editText: this.draftText(draft, !!draft.photo),
+      markup: draftKb(draftId)
+    };
+  }
+  if (action === 'k') {
+    if (!Finbot.Parsing.CATEGORIES[catArg]) return { toast: 'Danh mục sai' };
+    draft.category = catArg;
+    Finbot.Gemini.saveDraft(chatId, draftId, draft);
+    return {
+      toast: 'Đã đổi danh mục',
+      editText: this.draftText(draft, !!draft.photo),
+      markup: draftKb(draftId)
+    };
+  }
+  Finbot.Gemini.dropDraft(chatId, draftId);
+  if (action === 'c') return { toast: 'Đã huỷ', text: '🗑️ {{E}} đã huỷ, không ghi khoản này.' };
+  if (action === 'e') {
     return { toast: 'Gõ lại giúp {{e}} nhé',
              text: '✏️ {{U}} gõ lại khoản đúng giúp {{e}} nhé, ví dụ: <code>' + (draft.kind === 'income' ? '+' : '') +
                    this.e(draft.note) + ' ' + this.V(draft.amount) + '</code>' };
   }
   return { toast: 'Đã lưu',
-           text: this.recordEntry(m, draft.kind, draft.amount, draft.category, draft.note, draft.day) };
+           text: this.recordEntry(m, draft.kind, draft.amount, draft.category, draft.note, draft.day),
+           markup: this.replyMarkup || null };
 };
 
 /** Confirmation text shown under a Gemini draft, before the Lưu / Sửa / Huỷ buttons. */
@@ -489,16 +690,31 @@ Finbot.FinanceApp.prototype.cmd_help = function (m, args) {
   return [Finbot.HELP_TEXT];
 };
 
+Finbot.UNDO_CONFIRM_HOURS = 24;
+
 Finbot.FinanceApp.prototype.cmd_undo = function (m, args) {
   var rows = this.store.listTx({
     household_id: m.household_id, user_id: m.user_id, imported: 0
   }).sort(function (a, b) { return b.id - a.id; });
   if (!rows.length) return ['📭 {{U}} chưa có khoản nào để xóa.'];
   var t = rows[0];
-  this.store.deleteTx(t.id);
-  this._notice(m, 'undo', t);
+  var force = /^(ok|co|xacnhan|yes)$/i.test(Finbot.Parsing.norm(args || ''));
+  var ageMs = this.clock().toUtcMs() - Finbot.parseIsoDateTime(t.ts).toUtcMs();
   var kind = { expense: 'chi', income: 'thu', biz_rev: 'doanh thu', biz_cost: 'chi phí KD' }[t.kind];
   var when = t.ts.slice(8, 10) + '/' + t.ts.slice(5, 7) + ' ' + t.ts.slice(11, 16);
+  if (!force && ageMs > Finbot.UNDO_CONFIRM_HOURS * 3600000) {
+    this.replyMarkup = {
+      inline_keyboard: [[
+        { text: '🗑️ Xác nhận xoá', callback_data: 't:u:' + t.id },
+        { text: '❌ Thôi', callback_data: 't:x:' + t.id }
+      ]]
+    };
+    return ['⚠️ Khoản gần nhất của {{u}} đã ghi từ <b>' + when + '</b>:\n' +
+            '• ' + kind + ' <b>' + this.V(t.amount) + '</b> — ' + this.e(t.note) +
+            '\n{{U}} bấm <b>Xác nhận xoá</b> (hoặc gõ <code>/undo ok</code>) nếu chắc chắn muốn xoá nhé.'];
+  }
+  this.store.deleteTx(t.id);
+  this._notice(m, 'undo', t);
   var lines = ['🗑️ Đã xóa khoản ' + kind + ' ' + this.V(t.amount) + ' — ' + this.e(t.note) + ' (' + when + ')'];
   if (t.kind === 'expense') lines = lines.concat(this.budgetStatusLines(m.household_id));
   return [lines.join('\n')];
@@ -520,11 +736,82 @@ Finbot.FinanceApp.prototype._txLine = function (t, names, showDate, showName) {
 };
 
 Finbot.FinanceApp.prototype.cmd_recent = function (m, args) {
-  var rows = this.store.listTx({ household_id: m.household_id }).sort(function (a, b) { return b.id - a.id; }).slice(0, 5);
+  var lim = 5;
+  var a = (args || '').trim();
+  if (a) {
+    if (!/^\d+$/.test(a)) return ['✍️ Cú pháp: <code>/recent</code> hoặc <code>/recent 10</code> (tối đa 20 khoản).'];
+    lim = Math.min(20, Math.max(1, parseInt(a, 10)));
+  }
+  var rows = this.store.listTx({ household_id: m.household_id }).sort(function (a, b) { return b.id - a.id; }).slice(0, lim);
   if (!rows.length) return ['📭 Chưa có khoản nào. {{U}} thử nhắn <code>ăn trưa 50k</code> nhé.'];
   var names = this.names(m.household_id);
   var self = this;
-  return ['🕘 <b>5 khoản gần nhất</b>\n' + rows.map(function (t) { return self._txLine(t, names); }).join('\n')];
+  return ['🕘 <b>' + rows.length + ' khoản gần nhất</b>\n' + rows.map(function (t) { return self._txLine(t, names); }).join('\n')];
+};
+
+/** Parse optional month argument: "", "truoc", "11", "11/2026", "2026-11". Returns {y, m, current} or null. */
+Finbot.parseMonthArg = function (args, today) {
+  var a = Finbot.Parsing.norm(args || '');
+  if (!a || a === 'nay' || a === 'thang nay') return { y: today.y, m: today.m, current: true };
+  if (a === 'truoc' || a === 'thang truoc') {
+    var prev = today.add({ months: -1 });
+    return { y: prev.y, m: prev.m, current: false };
+  }
+  var mOnly = /^(?:t|thang\s*)?(\d{1,2})$/.exec(a);
+  if (mOnly) {
+    var mo = parseInt(mOnly[1], 10);
+    if (mo < 1 || mo > 12) return null;
+    var yr = mo > today.m ? today.y - 1 : today.y;
+    return { y: yr, m: mo, current: (yr === today.y && mo === today.m) };
+  }
+  var my = /^(\d{1,2})[\/\-](\d{2}|\d{4})$/.exec(a);
+  if (my) {
+    var m1 = parseInt(my[1], 10);
+    var y1 = my[2].length === 2 ? 2000 + parseInt(my[2], 10) : parseInt(my[2], 10);
+    if (m1 < 1 || m1 > 12) return null;
+    return { y: y1, m: m1, current: (y1 === today.y && m1 === today.m) };
+  }
+  var ym = /^(\d{4})[\/\-](\d{1,2})$/.exec(a);
+  if (ym) {
+    var y2 = parseInt(ym[1], 10), m2 = parseInt(ym[2], 10);
+    if (m2 < 1 || m2 > 12) return null;
+    return { y: y2, m: m2, current: (y2 === today.y && m2 === today.m) };
+  }
+  return null;
+};
+
+Finbot.FinanceApp.prototype.cmd_tim = function (m, args) {
+  var a = (args || '').trim();
+  if (!a) return ['✍️ Cú pháp: <code>/tim grab</code> (tìm trong tháng này) hoặc <code>/tim all grab</code> (tìm cả sổ).'];
+  var all = false;
+  if (/^all\s+/i.test(a)) { all = true; a = a.replace(/^all\s+/i, '').trim(); }
+  if (!a) return ['✍️ {{U}} nhập từ khoá cần tìm giúp {{e}}, ví dụ: <code>/tim cafe</code>.'];
+  var needle = Finbot.Parsing.norm(a);
+  var today = this.clock().date();
+  var bounds = Finbot.monthBounds(today);
+  var filter = { household_id: m.household_id };
+  if (!all) { filter.d1 = bounds[0].isoDate(); filter.d2 = bounds[1].isoDate(); }
+  var rows = this.store.listTx(filter).filter(function (r) {
+    var catLabel = (Finbot.Parsing.CATEGORIES[r.category] || [''])[0];
+    var hay = Finbot.Parsing.norm([r.note, r.brand, r.biz_category, r.item_key, catLabel].filter(Boolean).join(' '));
+    return hay.indexOf(needle) >= 0;
+  }).sort(function (x, y) { return y.id - x.id; });
+  var scope = all ? 'toàn bộ sổ' : ('tháng ' + Finbot.fmtMY(today));
+  if (!rows.length) return ['🔍 Không thấy khoản nào khớp “' + this.e(a) + '” trong ' + scope + '.'];
+  var sumOut = 0, sumIn = 0;
+  rows.forEach(function (r) {
+    if (r.kind === 'income' || r.kind === 'biz_rev') sumIn += Number(r.amount);
+    else sumOut += Number(r.amount);
+  });
+  var names = this.names(m.household_id);
+  var self = this;
+  var lines = ['🔍 <b>Kết quả “' + this.e(a) + '”</b> (' + scope + ': ' + rows.length + ' khoản)'];
+  if (sumOut) lines.push('💸 Tổng chi: <b>' + this.V(sumOut) + '</b>');
+  if (sumIn) lines.push('💵 Tổng thu: <b>' + this.V(sumIn) + '</b>');
+  lines.push('');
+  rows.slice(0, 15).forEach(function (t) { lines.push(self._txLine(t, names)); });
+  if (rows.length > 15) lines.push('…và ' + (rows.length - 15) + ' khoản cũ hơn.');
+  return [lines.join('\n')];
 };
 
 Finbot.FinanceApp.prototype._report = function (m, title, d1, d2, perPerson, listItems) {
@@ -597,11 +884,17 @@ Finbot.FinanceApp.prototype.cmd_week = function (m, args) {
 };
 
 Finbot.FinanceApp.prototype.cmd_month = function (m, args) {
-  var d = this.clock().date();
-  var bounds = Finbot.monthBounds(d);
-  var out = this._report(m, '📆 <b>Tháng ' + Finbot.fmtMY(d) + '</b>', bounds[0], d, true, false);
-  var bl = this.budgetStatusLines(m.household_id);
-  if (bl.length) out[0] += '\n\n' + bl.join('\n');
+  var today = this.clock().date();
+  var spec = Finbot.parseMonthArg(args, today);
+  if (!spec) return ['✍️ Cú pháp: <code>/month</code>, <code>/month 11</code>, <code>/month 11/2026</code> hoặc <code>/month truoc</code>.'];
+  var ref = new Finbot.TzDate(spec.y, spec.m, 1);
+  var bounds = Finbot.monthBounds(ref);
+  var endDay = spec.current ? today : bounds[1];
+  var out = this._report(m, '📆 <b>Tháng ' + Finbot.fmtMY(ref) + '</b>', bounds[0], endDay, true, false);
+  if (spec.current) {
+    var bl = this.budgetStatusLines(m.household_id);
+    if (bl.length) out[0] += '\n\n' + bl.join('\n');
+  }
   return out;
 };
 
@@ -697,10 +990,12 @@ Finbot.FinanceApp.prototype.cmd_budget = function (m, args) {
   if (cat === null) {
     if (clear) {
       this.store.clearBudget(hh);
+      this._resetBudgetAlert(hh);
       this.store.upsertVisible(S.TAB_BUDGET, S.TOTAL_BUDGET_KEY, S.budgetRow(null, null));
       return ['🗑️ Đã bỏ ngân sách tháng.'];
     }
     this.store.setBudget(hh, amt);
+    this._resetBudgetAlert(hh);
     this.store.upsertVisible(S.TAB_BUDGET, S.TOTAL_BUDGET_KEY, S.budgetRow(null, amt));
     return ['✅ Đã đặt ngân sách tháng: <b>' + this.V(amt) + '</b>\n' + this.budgetStatusLines(hh).join('\n')];
   }
@@ -835,9 +1130,18 @@ Finbot.FinanceApp.prototype._biz = function (m, args, kind) {
   var sale = kind === 'biz_rev';
   var usage = sale ? '/ban 3tr7 Huawei watch fit 5 pro' : '/von 3tr4 Huawei watch fit 5 pro';
   if (!args) return ['✍️ Cú pháp: <code>' + usage + '</code>'];
+  var prepared = Finbot.Parsing.numberWordsToDigits(String(args).normalize('NFC')).trim();
+  var d;
+  try {
+    d = Finbot.Parsing.extractDay(prepared, this.clock().date());
+  } catch (pe) {
+    if (!pe || !pe.code || !Finbot.PARSE_ERROR_TEXT[pe.code]) throw pe;
+    return [Finbot.PARSE_ERROR_TEXT[pe.code].replace('{detail}', this.e(pe.detail))];
+  }
+  var cleanArgs = d.text;
   var codeRe = new RegExp(Finbot.ITEM_CODE_RE.source, 'g');
-  var codeM = codeRe.exec(args);
-  var text = codeM ? args.replace(new RegExp(Finbot.ITEM_CODE_RE.source, 'g'), ' ') : args;
+  var codeM = codeRe.exec(cleanArgs);
+  var text = codeM ? cleanArgs.replace(new RegExp(Finbot.ITEM_CODE_RE.source, 'g'), ' ') : cleanArgs;
   var a = Finbot.Parsing.pickAmount(text);
   if (a === null) return ['🤔 {{E}} chưa thấy số tiền. Ví dụ: <code>' + usage + '</code>'];
   if (a.value <= 0) return ['🤔 Số tiền phải lớn hơn 0 {{u}} nhé.'];
@@ -849,34 +1153,36 @@ Finbot.FinanceApp.prototype._biz = function (m, args, kind) {
   var code = codeM ? Finbot.itemCode(parseInt(codeM[1], 10)) : null;
   var item = code ? (items[code] || null) : null;
   if (code && item === null) return ['🤔 Không có món <b>' + code + '</b>. Gõ /ton để xem mã các món đang tồn.'];
-  if (sale) return this._recordSale(m, a.value, note, qty, sellAll, items, item);
-  return this._recordCost(m, a.value, note, qty, item);
+  if (sale) return this._recordSale(m, a.value, note, qty, sellAll, items, item, d.day);
+  return this._recordCost(m, a.value, note, qty, item, d.day);
 };
 
-Finbot.FinanceApp.prototype._recordCost = function (m, amount, note, qty, item) {
+Finbot.FinanceApp.prototype._recordCost = function (m, amount, note, qty, item, day) {
+  var when = day && day !== this.clock().isoDate() ? ' (ngày ' + Finbot.fmtDMY(Finbot.parseIsoDate(day)) + ')' : '';
   if (item !== null) {
     note = note || ('Chi phí thêm cho ' + item.key);
     var biz = { biz_category: item.sector, brand: item.brand, item_type: Finbot.itemTypeOfItem(item), item_key: item.key, qty: qty };
-    this.addTx(m, 'biz_cost', amount, 'von', note.slice(0, 200), biz);
+    this.addTx(m, 'biz_cost', amount, 'von', note.slice(0, 200), biz, day);
     var it = this.bizItems(m.household_id)[0][item.key];
-    return ['✅ Đã cộng ' + this.V(amount) + ' vào giá vốn món <b>' + it.key + '</b> — ' + this.e(note) + '\n' +
+    return ['✅ Đã cộng ' + this.V(amount) + when + ' vào giá vốn món <b>' + it.key + '</b> — ' + this.e(note) + '\n' +
             '📦 ' + this.e(it.name) + ': giá vốn ' + this.V(it.cost) + ' • còn ' + Finbot.Profit.remaining(it) + '/' + Math.max(1, it.qty) + '\n' +
             '↩️ Ghi nhầm? Gõ /undo'];
   }
   note = note || 'Nhập hàng';
   var det = Finbot.Schema.bizDetails(note, this.brands);
   var biz2 = { biz_category: det[0], brand: det[1], item_type: det[2], item_key: Finbot.NEW_ITEM, qty: qty || 1 };
-  var row = this.addTx(m, 'biz_cost', amount, 'von', note.slice(0, 200), biz2);
+  var row = this.addTx(m, 'biz_cost', amount, 'von', note.slice(0, 200), biz2, day);
   var tag = [det[1], det[0]].filter(Boolean).join(' • ');
-  return ['✅ Đã nhập món <b>' + row.item_key + '</b>: ' + this.e(note) + ' — ' + this.V(amount) +
+  return ['✅ Đã nhập món <b>' + row.item_key + '</b>: ' + this.e(note) + ' — ' + this.V(amount) + when +
           (row.qty > 1 ? ' (SL ' + row.qty + ')' : '') +
           (tag ? '\n🏷️ ' + this.e(tag) : '') +
-          '\n💡 Khi bán: <code>/ban [giá] ' + row.item_key + '</code> (hoặc gõ tên món, bot tự nhận)\n' +
+          '\n💡 Khi bán: <code>/ban [giá] ' + row.item_key + '</code> (hoặc gõ tên món, {{e}} tự nhận)\n' +
           '↩️ Ghi nhầm? Gõ /undo'];
 };
 
-Finbot.FinanceApp.prototype._recordSale = function (m, amount, note, qty, sellAll, items, item) {
+Finbot.FinanceApp.prototype._recordSale = function (m, amount, note, qty, sellAll, items, item, day) {
   note = note || 'Bán hàng';
+  var when = day && day !== this.clock().isoDate() ? ' (ngày ' + Finbot.fmtDMY(Finbot.parseIsoDate(day)) + ')' : '';
   var hint = '';
   if (item === null) {
     var matched = Finbot.matchItem(items, note);
@@ -901,8 +1207,8 @@ Finbot.FinanceApp.prototype._recordSale = function (m, amount, note, qty, sellAl
     var det = Finbot.Schema.bizDetails(note, this.brands);
     biz = { biz_category: det[0], brand: det[1], item_type: det[2], item_key: null, qty: qty };
   }
-  var row = this.addTx(m, 'biz_rev', amount, 'ban_hang', note.slice(0, 200), biz);
-  var lines = ['✅ Đã ghi bán ' + this.V(amount) + ' — ' + this.e(note)];
+  var row = this.addTx(m, 'biz_rev', amount, 'ban_hang', note.slice(0, 200), biz, day);
+  var lines = ['✅ Đã ghi bán ' + this.V(amount) + when + ' — ' + this.e(note)];
   if (item !== null) {
     var pack = this.bizItems(m.household_id);
     var it = pack[0][item.key], cogs = pack[1][row.sheet_id];
@@ -942,15 +1248,22 @@ Finbot.FinanceApp.prototype.cmd_gan = function (m, args) {
           ' → lãi <b>' + this.V(t.amount - cogs) + '</b> • ' + pack[0][code].status];
 };
 
+Finbot.STALE_STOCK_DAYS = 60;
+
 Finbot.FinanceApp.prototype.cmd_ton = function (m, args) {
   var items = this.bizItems(m.household_id)[0];
   var stock = Object.keys(items).map(function (k) { return items[k]; }).filter(function (it) {
     return it.status !== Finbot.Profit.SOLD;
   });
   if (!stock.length) return ['📦 Không còn hàng tồn. Nhập món mới bằng /von.'];
-  var inv = 0;
-  stock.forEach(function (it) { inv += it.inventory; });
+  var todayIso = this.clock().date().isoDate();
+  var inv = 0, staleCount = 0;
+  stock.forEach(function (it) {
+    inv += it.inventory;
+    if (Finbot.daysBetween(it.buy_day, todayIso) >= Finbot.STALE_STOCK_DAYS) staleCount++;
+  });
   var lines = ['📦 <b>Hàng tồn: ' + stock.length + ' món • vốn đang nằm ' + this.V(inv) + '</b>'];
+  if (staleCount) lines.push('⏳ Có ' + staleCount + ' món tồn từ ' + Finbot.STALE_STOCK_DAYS + ' ngày trở lên.');
   stock.sort(function (a, b) {
     if (a.buy_day < b.buy_day) return -1;
     if (a.buy_day > b.buy_day) return 1;
@@ -959,10 +1272,56 @@ Finbot.FinanceApp.prototype.cmd_ton = function (m, args) {
   var self = this;
   stock.forEach(function (it) {
     var brand = it.brand ? (self.e(it.brand) + ' • ') : '';
+    var age = Math.max(0, Finbot.daysBetween(it.buy_day, todayIso));
+    var ageTag = ' • tồn ' + age + ' ngày' + (age >= Finbot.STALE_STOCK_DAYS ? ' ⏳' : '');
     lines.push('<b>' + it.key + '</b> ' + brand + self.e(it.name.slice(0, 50)) + ' — còn ' +
-               Finbot.Profit.remaining(it) + '/' + Math.max(1, it.qty) + ' • vốn ' + self.V(it.inventory));
+               Finbot.Profit.remaining(it) + '/' + Math.max(1, it.qty) + ' • vốn ' + self.V(it.inventory) + ageTag);
   });
+  lines.push('\nXem chi tiết 1 món: <code>/mon MÃ</code>');
   return [lines.join('\n')];
+};
+
+Finbot.FinanceApp.prototype.cmd_mon = function (m, args) {
+  var raw = (args || '').trim();
+  if (!raw) return ['✍️ Cú pháp: <code>/mon M1005</code> (xem chi tiết vốn, bán và lãi của 1 mã món).'];
+  var mt = /^[Mm]?(\d{1,9})$/.exec(raw);
+  if (!mt) return ['✍️ Mã món dạng <code>M1005</code>. Gõ /ton để xem danh sách mã món.'];
+  var code = Finbot.itemCode(parseInt(mt[1], 10));
+  var rows = this.bizRows(m.household_id);
+  var pack = Finbot.Profit.compute(rows);
+  var it = pack[0][code], saleCogs = pack[1];
+  if (!it) return ['🤔 Không tìm thấy món <b>' + code + '</b>. Gõ /ton để xem hàng tồn.'];
+  var todayIso = this.clock().date().isoDate();
+  var age = Math.max(0, Finbot.daysBetween(it.buy_day, todayIso));
+  var tag = [it.brand, it.sector, it.type].filter(Boolean).join(' • ');
+  var lines = [
+    '📦 <b>' + it.key + ' — ' + this.e(it.name) + '</b>',
+    tag ? ('🏷️ ' + this.e(tag)) : '',
+    '📌 Trạng thái: <b>' + it.status + '</b> (đã bán ' + it.sold + '/' + Math.max(1, it.qty) + ', còn ' + Finbot.Profit.remaining(it) + ')',
+    '📅 Ngày nhập: ' + Finbot.fmtDMY(Finbot.parseIsoDate(it.buy_day)) + (it.status !== Finbot.Profit.SOLD ? (' (tồn ' + age + ' ngày' + (age >= Finbot.STALE_STOCK_DAYS ? ' ⏳' : '') + ')') : ''),
+    '🧾 Tổng vốn: ' + this.V(it.cost) + ' • Vốn còn tồn: ' + this.V(it.inventory)
+  ];
+  if (it.sold > 0) {
+    lines.push('💵 Doanh thu: ' + this.V(it.revenue) + ' • Giá vốn đã bán: ' + this.V(it.cogs));
+    lines.push((it.profit >= 0 ? '📈' : '📉') + ' Lãi thực: <b>' + this.V(it.profit) + '</b> (' + Finbot.fmtPct(it.profit, it.revenue) + '%)');
+  }
+  var related = rows.filter(function (r) { return Finbot.Profit.rowKey(r) === code; }).sort(function (a, b) {
+    return a.day < b.day ? -1 : (a.day > b.day ? 1 : a.id - b.id);
+  });
+  var self = this;
+  if (related.length) {
+    lines.push('\n<b>Lịch sử giao dịch</b>');
+    related.forEach(function (r) {
+      var d = Finbot.fmtDM(Finbot.parseIsoDate(r.day));
+      if (r.kind === 'biz_cost') {
+        lines.push('• ' + d + ' Nhập/vốn -' + self.V(r.amount) + ' — ' + self.e(r.note));
+      } else {
+        var c = saleCogs[r.sheet_id] || 0;
+        lines.push('• ' + d + ' Bán +' + self.V(r.amount) + ' (lãi ' + self.V(r.amount - c) + ') — ' + self.e(r.note));
+      }
+    });
+  }
+  return [lines.filter(Boolean).join('\n')];
 };
 
 Finbot.FinanceApp.prototype._bizReport = function (m, title, d1, d2, listItems) {
@@ -1015,9 +1374,13 @@ Finbot.FinanceApp.prototype.cmd_kd = function (m, args) {
 };
 
 Finbot.FinanceApp.prototype.cmd_kdthang = function (m, args) {
-  var d = this.clock().date();
-  var bounds = Finbot.monthBounds(d);
-  return this._bizReport(m, '🏪 <b>Kinh doanh tháng ' + Finbot.fmtMY(d) + '</b>', bounds[0], d, false);
+  var today = this.clock().date();
+  var spec = Finbot.parseMonthArg(args, today);
+  if (!spec) return ['✍️ Cú pháp: <code>/kdthang</code>, <code>/kdthang 11</code>, <code>/kdthang 11/2026</code> hoặc <code>/kdthang truoc</code>.'];
+  var ref = new Finbot.TzDate(spec.y, spec.m, 1);
+  var bounds = Finbot.monthBounds(ref);
+  var endDay = spec.current ? today : bounds[1];
+  return this._bizReport(m, '🏪 <b>Kinh doanh tháng ' + Finbot.fmtMY(ref) + '</b>', bounds[0], endDay, false);
 };
 
 Finbot.FinanceApp.prototype.cmd_thuonghieu = function (m, args) {
@@ -1342,3 +1705,109 @@ Finbot.FinanceApp.prototype.cmd_thanhvien = function (m, args) {
   if (m.role === 'owner') lines.push('Mời thêm: /themthanhvien • Xóa: <code>/thanhvien xoa ID</code>');
   return [lines.join('\n')];
 };
+
+/** Weekly summary (local, zero external API calls) for a household ending on `today`. */
+Finbot.WEEKLY_SUMMARY_HOUR = 20; // Sunday 20:00
+
+Finbot.FinanceApp.prototype.buildWeeklySummary = function (hh, today) {
+  today = today || this.clock().date();
+  var s1 = today.add({ days: -6 });
+  var p1 = today.add({ days: -13 });
+  var p2 = today.add({ days: -7 });
+  var rows = this.txs(hh, ['expense', 'income'], s1, today);
+  var inc = 0, exp = 0, lux = 0;
+  var bycat = {};
+  var self = this;
+  rows.forEach(function (r) {
+    if (r.kind === 'income') inc += Number(r.amount);
+    else {
+      exp += Number(r.amount);
+      bycat[r.category] = (bycat[r.category] || 0) + Number(r.amount);
+      if (self.isLux(r)) lux += Number(r.amount);
+    }
+  });
+  var prevExp = this.sumKind(hh, 'expense', p1, p2);
+  var lines = [
+    '📊 <b>Tóm tắt tuần (' + Finbot.fmtDM(s1) + ' – ' + Finbot.fmtDM(today) + ')</b>',
+    '💵 Thu: ' + this.V(inc) + ' • 💸 Chi: <b>' + this.V(exp) + '</b>'
+  ];
+  if (prevExp > 0) {
+    var diff = Finbot.pct(exp - prevExp, prevExp);
+    lines.push('↕️ So với tuần trước (' + this.V(prevExp) + '): ' + (diff >= 0 ? 'tăng' : 'giảm') + ' <b>' + Math.round(Math.abs(diff)) + '%</b>');
+  }
+  var top = Object.keys(bycat).map(function (c) { return [c, bycat[c]]; })
+    .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+  if (top.length) {
+    lines.push('\n<b>Top chi tiêu tuần</b>');
+    top.forEach(function (pair) {
+      var meta = Finbot.Parsing.CATEGORIES[pair[0]] || [pair[0], '•'];
+      lines.push(meta[1] + ' ' + self.e(meta[0]) + ': ' + self.V(pair[1]) + ' (' + Finbot.fmtPct(pair[1], exp) + '%)');
+    });
+  }
+  if (exp > 0) {
+    lines.push('💎 Xa xỉ tuần này: ' + this.V(lux) + ' (' + Finbot.fmtPct(lux, exp) + '% tổng chi)');
+  } else {
+    lines.push('📭 Tuần này chưa ghi khoản chi nào.');
+  }
+  var bounds = Finbot.monthBounds(today);
+  var mExp = this.sumKind(hh, 'expense', bounds[0], today);
+  var dim = Finbot.monthRange(today.y, today.m);
+  var proj = mExp / today.d * dim;
+  var b = this.budget(hh);
+  if (b) {
+    var pct = Math.round(Finbot.pct(mExp, b));
+    lines.push('\n💰 Ngân sách tháng ' + Finbot.fmtMY(today) + ': ' + this.V(mExp) + '/' + this.V(b) + ' (' + pct + '%)');
+    if (proj > b) {
+      var leftDays = Math.max(dim - today.d, 1);
+      lines.push('⚠️ Nhịp hiện tại dự kiến ' + this.V(proj) + ' (vượt ' + this.V(proj - b) + '). ' +
+                 'Nên giữ dưới ' + this.V(Math.max(b - mExp, 0) / leftDays) + '/ngày cho phần còn lại của tháng.');
+    } else {
+      lines.push('✅ Nhịp chi tháng này đang trong hạn mức ' + this.V(b) + '.');
+    }
+  } else if (exp > 0) {
+    lines.push('\n💡 Trung bình tuần này ' + this.V(exp / 7) + '/ngày. {{U}} có thể đặt /budget để {{e}} canh hạn mức tháng nhé.');
+  }
+  return lines.join('\n');
+};
+
+Finbot.FinanceApp.prototype.cmd_tongket = function (m, args) {
+  return [this.buildWeeklySummary(m.household_id, this.clock().date())];
+};
+
+/** Returns [[chatId, text], ...] once per week on Sunday >= 20:00 for every household member. */
+Finbot.FinanceApp.prototype.dueWeeklySummary = function () {
+  var now = this.clock();
+  if (now.dayOfWeek() !== 0 || now.hour < Finbot.WEEKLY_SUMMARY_HOUR) return [];
+  var today = now.date();
+  var todayS = today.isoDate();
+  var out = [];
+  var households = this.store.listHouseholds ? this.store.listHouseholds() : [];
+  for (var i = 0; i < households.length; i++) {
+    var hh = households[i].id;
+    var key = 'weekly_sent:' + hh;
+    var marker = 'd:' + todayS;
+    if (this.store.getKv(key, '') === marker) continue;
+    var members = this.store.listMembers(hh).filter(function (x) {
+      return x.chat_id !== null && x.chat_id !== '' && x.chat_id !== undefined;
+    });
+    if (!members.length) continue;
+    var text = this.buildWeeklySummary(hh, today);
+    var chats = {};
+    members.forEach(function (x) { chats[x.chat_id] = 1; });
+    Object.keys(chats).map(Number).sort(function (a, b) { return a - b; }).forEach(function (c) {
+      out.push([c, Finbot.personalize(text, c)]);
+    });
+    this.store.setKv(key, marker);
+  }
+  return out;
+};
+
+/* Vietnamese command aliases (keep existing commands working untouched). */
+Finbot.FinanceApp.prototype.cmd_homnay = Finbot.FinanceApp.prototype.cmd_today;
+Finbot.FinanceApp.prototype.cmd_tuan = Finbot.FinanceApp.prototype.cmd_week;
+Finbot.FinanceApp.prototype.cmd_thang = Finbot.FinanceApp.prototype.cmd_month;
+Finbot.FinanceApp.prototype.cmd_gannhat = Finbot.FinanceApp.prototype.cmd_recent;
+Finbot.FinanceApp.prototype.cmd_ngansach = Finbot.FinanceApp.prototype.cmd_budget;
+Finbot.FinanceApp.prototype.cmd_goiy = Finbot.FinanceApp.prototype.cmd_advise;
+Finbot.FinanceApp.prototype.cmd_huongdan = Finbot.FinanceApp.prototype.cmd_help;
+Finbot.FinanceApp.prototype.cmd_hoantac = Finbot.FinanceApp.prototype.cmd_undo;

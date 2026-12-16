@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: npm run check
+      - name: Build Apps Script bundle
+        run: npm run build
+      - name: Apps Script unit & regression tests
+        run: npm test
+      - name: Cloudflare Worker proxy tests
+        run: node --experimental-sqlite proxy/test-worker.mjs

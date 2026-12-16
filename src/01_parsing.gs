@@ -571,9 +571,14 @@ Finbot.Parsing = (function () {
 
   var FX_NUM = '(?<![\\d.,])\\d+(?:[.,]\\d+)*';
   var FOREIGN_RE = new RegExp(
-    '(?:[$€£¥]\\s?' + FX_NUM + '|(?<![' + WORD + '])(?:usd|eur)\\s?' + FX_NUM + '|' + FX_NUM + '\\s?(?:k\\s?)?' +
-    '(?:[$€£¥]|(?:usd|eur|euro|đô|yên|yen)(?![' + WORD + '])))',
+    '(?:[$€£¥]\\s?' + FX_NUM + '|(?<![' + WORD + '])(?:usd|eur|aud)\\s?' + FX_NUM + '|' + FX_NUM + '\\s?(?:k\\s?)?' +
+    '(?:[$€£¥]|(?:usd|eur|euro|aud|đô|yên|yen)(?![' + WORD + '])))',
     'giu'
+  );
+  var SELL_WORD_RE = new RegExp('(?<![' + WORD + '])(?:bán|ban)(?![' + WORD + '])', 'iu');
+  var FX_SELL_RE = new RegExp(
+    '(?<![' + WORD + '])(?:bán|ban)(?![' + WORD + ']).*?(?:[$€£¥]|(?<![' + WORD + '])(?:usd|eur|euro|aud|đô|ngoại\\s*tệ|ngoai\\s*te)(?![' + WORD + ']))',
+    'iu'
   );
 
   /** Spans of foreign-currency amounts ("100$", "$5", "250 đô", "20 usd"). */
@@ -622,7 +627,7 @@ Finbot.Parsing = (function () {
   };
   // Words that only mean a digit after "mươi"/"mười"/another digit, never at the start of a number.
   var NW_TAIL_ONLY = { 'mốt': true, 'lăm': true, lam: true, 'tư': true };
-  var NW_SCALE = { 'nghìn': 1e3, nghin: 1e3, 'ngàn': 1e3, ngan: 1e3, 'triệu': 1e6, trieu: 1e6, 'tỷ': 1e9, 'tỉ': 1e9, ty: 1e9 };
+  var NW_SCALE = { 'nghìn': 1e3, nghin: 1e3, 'ngàn': 1e3, ngan: 1e3, 'triệu': 1e6, trieu: 1e6, 'củ': 1e6, cu: 1e6, 'tỷ': 1e9, 'tỉ': 1e9, ty: 1e9 };
   var NW_BLOCK_PREV = {
     'tháng': 1, thang: 1, 'ngày': 1, ngay: 1, 'lớp': 1, lop: 1, 'số': 1, so: 1, 'lần': 1, lan: 1, 'tầng': 1, tang: 1,
     'phòng': 1, phong: 1, 'quận': 1, quan: 1, 'thứ': 1, thu: 1, 'năm': 1, 'tuổi': 1
@@ -633,6 +638,7 @@ Finbot.Parsing = (function () {
     var a = w.toLowerCase();
     var b = norm(a);
     if (/^\d+$/.test(a)) return { k: 'num', v: parseInt(a, 10), len: a.length };
+    if (a === 'nửa' || (b === 'nua' && a === b)) return { k: 'nua' };
     if (a === 'mười') return { k: 'muoi10' };
     if (a === 'mươi') return { k: 'muoi' };
     if (b === 'muoi' && a === b) return { k: 'muoi?' };
@@ -679,6 +685,20 @@ Finbot.Parsing = (function () {
     var k = toks[i].kind;
     var u;
     if (!k) return null;
+    if (k.k === 'tram') {
+      // Bare "trăm hai" (120), "trăm rưỡi" (150), "trăm lẻ năm" (105) — never plain "trăm" alone ("trạm xăng").
+      var j0 = i + 1;
+      if (nwKindAt(text, toks, j0, 'ruoi')) return { v: 150, digits: 3, end: j0 + 1, word: true };
+      if (nwKindAt(text, toks, j0, 'le')) {
+        u = nwUnit(text, toks, j0 + 1, true);
+        if (u !== null) return { v: 100 + u, digits: 3, end: j0 + 2, word: true };
+      }
+      var t0 = nwAdj(text, toks, j0) ? nwSmallTens(text, toks, j0) : null;
+      if (t0) return { v: 100 + t0.v, digits: 3, end: t0.end, word: true };
+      u = nwUnit(text, toks, j0, true);
+      if (u !== null) return { v: 100 + u * 10, digits: 3, end: j0 + 1, word: true };
+      return null;
+    }
     if (k.k === 'muoi10' || k.k === 'muoi?') {
       u = nwUnit(text, toks, i + 1, false);
       return u !== null ? { v: 10 + u, digits: 2, end: i + 2, word: true } : { v: 10, digits: 2, end: i + 1, word: true };
@@ -732,6 +752,16 @@ Finbot.Parsing = (function () {
 
   /** Whole number starting at token i: { v, end, small, word } or null. */
   function nwNumber(text, toks, i) {
+    // "nửa triệu" = 500000, "nửa củ" = 500000, "nửa tỷ" = 500000000, "nửa trăm" = 50 (k)
+    if (toks[i].kind && toks[i].kind.k === 'nua') {
+      if (nwKindAt(text, toks, i + 1, 'scale')) {
+        return { v: toks[i + 1].kind.v / 2, end: i + 2, small: false, word: true };
+      }
+      if (nwKindAt(text, toks, i + 1, 'tram')) {
+        return { v: 50, end: i + 2, small: true, word: true, digits: 2 };
+      }
+      return null;
+    }
     var total = 0;
     var last = 0;
     var word = false;
@@ -842,7 +872,8 @@ Finbot.Parsing = (function () {
     .sort(function (a, b) { return b[0].length - a[0].length; });
   var _INC_RULES = buildRules(INCOME_KEYWORDS);
   var _INC_ACCENTED = new RegExp(
-    '(?<![' + WORD + '])(lương|thưởng|thu nhập|thu|nhận|được cho|lì xì|hoàn tiền|cashback|cổ tức|' +
+    '(?<![' + WORD + '])(lương|thưởng|thu nhập|thu|nhận|được cho|được trả|duoc tra|trả lại|tra lai|' +
+    'bán đồ|ban do|bán lại|ban lai|lì xì|hoàn tiền|cashback|cổ tức|' +
     'tiền lãi|lãi tiết kiệm|hoa hồng|freelance|bonus|luong|thuong)(?![' + WORD + '])',
     'iu'
   );
@@ -866,7 +897,7 @@ Finbot.Parsing = (function () {
 
   function isIncomeText(text) {
     var t = String(text).normalize('NFC').toLowerCase();
-    return _INC_ACCENTED.test(t);
+    return _INC_ACCENTED.test(t) || FX_SELL_RE.test(t);
   }
 
   function Entry(amount, income, category, note) {
@@ -916,27 +947,31 @@ Finbot.Parsing = (function () {
     return new Entry(Math.round(a.value), income, cat, note.slice(0, 200));
   }
 
-  var REL_DAY_RE = /(?<![\p{L}\p{N}])(?:h[oô]m\s+(kia|qua|nay)|ng[aà]y\s+(mai))(?![\p{L}\p{N}])/giu;
+  var REL_DAY_RE = /(?<![\p{L}\p{N}])(?:h[oô]m\s+(kia|qua|nay)|(?:sáng|sang|trưa|trua|chiều|chieu|tối|toi|đêm|dem)\s+(qua)|ng[aà]y\s+(mai))(?![\p{L}\p{N}])/giu;
   var REL_DAY_OFFSET = { kia: -2, qua: -1, nay: 0, mai: 1 };
   var NUM_DAY_RE = /(?<![\p{L}\p{N}\/.,])(?:ng[aà]y\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?(?![\p{L}\p{N}\/])/giu;
 
   /**
-   * Find the transaction day in a message: "hôm qua", "hôm kia", "hôm nay", "ngày mai", "18/11", "5/11/2025".
+   * Find the transaction day in a message: "hôm qua", "tối qua", "hôm kia", "hôm nay", "18/11", "5/11/2025".
    * A day/month without a year more than 31 days ahead of `today` belongs to last year.
    * Returns { text (date words removed), day (yyyy-mm-dd or null) }; throws ParseError on an
-   * impossible date ("31/02") or on two different dates in one message.
+   * impossible date ("31/02"), a future date ("ngày mai", future dd/mm), or two different dates in one message.
    */
   function extractDay(text, today) {
     var days = [];
-    var out = String(text).replace(REL_DAY_RE, function (all, rel, mai) {
-      days.push(today.add({ days: REL_DAY_OFFSET[(rel || mai).toLowerCase()] }).isoDate());
+    var out = String(text).replace(REL_DAY_RE, function (all, rel, partQua, mai) {
+      if (mai) throw new ParseError('future_date', all.trim());
+      var key = (rel || partQua).toLowerCase();
+      days.push(today.add({ days: REL_DAY_OFFSET[key] }).isoDate());
       return ' ';
     }).replace(NUM_DAY_RE, function (all, d, m, y) {
       var dd = +d, mm = +m, yy = y ? (y.length === 2 ? 2000 + +y : +y) : today.y;
       var valid = function () { return mm >= 1 && mm <= 12 && dd >= 1 && dd <= Finbot.monthRange(yy, mm); };
       if (!y && valid() && new Finbot.TzDate(yy, mm, dd).cmp(today.add({ days: 31 })) > 0) yy -= 1;
       if (!valid()) throw new ParseError('bad_date', all.trim());
-      days.push(new Finbot.TzDate(yy, mm, dd).isoDate());
+      var cand = new Finbot.TzDate(yy, mm, dd);
+      if (cand.cmp(today) > 0) throw new ParseError('future_date', all.trim());
+      days.push(cand.isoDate());
       return ' ';
     });
     var uniq = days.filter(function (v, i) { return days.indexOf(v) === i; });
@@ -1008,7 +1043,10 @@ Finbot.Parsing = (function () {
     var items = spans.map(function (sp) { return sp.text; });
     if (!items.some(hasMoney)) {
       var fx = foreignSpans(d.text);
-      if (fx.length) throw new ParseError('foreign', fx[0].raw);
+      if (fx.length) {
+        if (SELL_WORD_RE.test(d.text)) throw new ParseError('foreign_sell', fx[0].raw);
+        throw new ParseError('foreign', fx[0].raw);
+      }
       return null;
     }
     if (!items.every(hasMoney)) items = mergeAmountless(d.text, spans);

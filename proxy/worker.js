@@ -1,17 +1,15 @@
-// Test-only proxy for Finbot Apps Script. Do not point @ExampleFinanceBot here.
+// Queue proxy for Finbot Apps Script (Cloudflare Worker + Durable Object + D1).
 // Telegram gets 200 once the update is held by the GasGate Durable Object (binding GATE),
 // which forwards it to Apps Script in update_id order per chat, at most 2 calls at a time, up to
 // 5 queued updates of one chat per call ({"batch": [...]}, answered "batch:ok,retry,skip"), and
 // retries a failed try 5 times (5 s .. 45 s apart, alone) before marking it lost. Apps Script dedups
 // by update_id. D1 (binding DB) records every update that needed a retry (pending, delivered,
 // lost) and parks updates while the gate is unreachable; the 1-minute cron hands those back.
-// Bindings: EXEC_URL (Apps Script /exec, no query), DB (D1 finbot-queue), FAULT_UPDATE_IDS (optional, test only):
-// "id,id:n" makes the first n forwards of that update fail without calling
-// Apps Script (n defaults to 2; n >= 6 ends in "lost").
-// K_SHA256 (plain_text): hex SHA-256 of the webhook secret. A request whose ?k= (or ?secret=)
-// does not hash to it gets 403 and touches nothing; without K_SHA256 every request is refused.
-// The incoming ?k= is forwarded as-is (Apps Script checks it too) and kept with a parked
-// row only until it is delivered or lost. GET /stats?k=... returns queue counts.
+// Bindings: EXEC_URL (Apps Script /exec, no query), DB (D1), GATE (Durable Object GasGate),
+// WEBHOOK_SECRET (recommended Worker Secret: authenticates X-Telegram-Bot-Api-Secret-Token or ?k=
+// and appends ?k= when forwarding so no secret is ever stored in DO/D1), or legacy K_SHA256.
+// FAULT_UPDATE_IDS (optional, test only): "id,id:n" fails the first n forwards without calling GAS.
+// GET /stats returns queue counts (requires header or ?k= auth).
 // first_error keeps a short plain-text extract of the first failing reply (e.g. an Apps Script error page).
 
 // Apps Script wraps the body in an HTML page; the JSON there is \x22-escaped.
@@ -41,11 +39,22 @@ async function sha256Hex(s) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function authorized(env, u) {
+async function authorized(env, req, u) {
+  const secret = String(env.WEBHOOK_SECRET || '').trim();
   const want = String(env.K_SHA256 || '').trim().toLowerCase();
-  const k = u.searchParams.get('k') || u.searchParams.get('secret') || '';
-  if (!want || !k) return false;
+  const hdr = req && req.headers ? (req.headers.get('X-Telegram-Bot-Api-Secret-Token') || '') : '';
+  const k = hdr || u.searchParams.get('k') || u.searchParams.get('secret') || '';
+  if (!k) return false;
+  if (secret) return (await sha256Hex(k)) === (await sha256Hex(secret));
+  if (!want) return false;
   return (await sha256Hex(k)) === want;
+}
+
+/** Query string appended to EXEC_URL: prefers Worker Secret WEBHOOK_SECRET so D1/DO never store secrets. */
+function forwardSearch(env, storedQ) {
+  const secret = String(env.WEBHOOK_SECRET || '').trim();
+  if (secret) return '?k=' + encodeURIComponent(secret);
+  return String(storedQ || '');
 }
 
 /** Plain text of an error reply, at most 200 chars (script/style blocks and tags dropped). */
@@ -66,7 +75,7 @@ function faultCount(env, updateId) {
 
 /** One POST to Apps Script (following its 302 with a GET), capped at timeoutMs. Returns the reply text. */
 async function forwardOnce(env, search, body, timeoutMs = TIMEOUT_MS) {
-  const target = String(env.EXEC_URL).trim() + search;
+  const target = String(env.EXEC_URL).trim() + forwardSearch(env, search);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
@@ -226,7 +235,7 @@ export class GasGate {
     }
     const job = this.jobs.get(keys[0]);
     const r = await attempt(this.env, job.update_id, job.q, job.body, job.n);
-    if (r.tag === 'ok' || r.tag === 'unauthorized') return this.done(keys[0], r.tag);
+    if (r.tag === 'ok') return this.done(keys[0], r.tag);
     return this.failed(keys[0], r);
   }
 
@@ -341,7 +350,7 @@ async function stats(env) {
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
-    if (!(await authorized(env, u))) return new Response('forbidden', { status: 403 });
+    if (!(await authorized(env, req, u))) return new Response('forbidden', { status: 403 });
     if (req.method === 'GET' && u.pathname === '/stats') {
       return new Response(JSON.stringify(await stats(env)), { headers: { 'content-type': 'application/json' } });
     }
@@ -356,14 +365,16 @@ export default {
     }
     const updateId = update && update.update_id;
     if (!Number.isInteger(updateId)) return new Response('ok');
+    // When WEBHOOK_SECRET is bound on the Worker, never store ?k= in DO or D1.
+    const storedQ = String(env.WEBHOOK_SECRET || '').trim() ? '' : u.search;
     // Held by the gate before Telegram gets 200; if the gate is unreachable the update is parked for the cron.
     try {
-      await enqueue(env, [{ update_id: updateId, chat: chatOf(update), q: u.search, body }]);
+      await enqueue(env, [{ update_id: updateId, chat: chatOf(update), q: storedQ, body }]);
     } catch (e) {
       const now = Date.now();
       await env.DB.prepare(
         'INSERT OR IGNORE INTO queue (update_id, body, q, tries, status, last_reply, first_error, created_at, updated_at) VALUES (?, ?, ?, 0, \'parked\', \'gate\', ?, ?, ?)'
-      ).bind(updateId, body, u.search, String(e).slice(0, 200), now, now).run();
+      ).bind(updateId, body, storedQ, String(e).slice(0, 200), now, now).run();
     }
     return new Response('ok');
   },

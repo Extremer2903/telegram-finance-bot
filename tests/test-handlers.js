@@ -102,7 +102,7 @@ describe('entries and undo', () => {
     const { app } = make();
     say(app, 'ăn trưa 50k');
     const out = say(app, '/recent');
-    assert.match(out, /5 khoản gần nhất/);
+    assert.match(out, /1 khoản gần nhất/);
     assert.match(out, /50\.000đ/);
   });
 });

@@ -83,7 +83,8 @@ Finbot.Store.open = function () {
 
 Finbot.Store.prototype.ensure = function () {
   if (this._ensured) return;
-  if (Finbot.cacheGet && Finbot.cacheGet(Finbot.CACHE.SCHEMA) === '1') {
+  var schemaKey = Finbot.CACHE.SCHEMA + '_' + Object.keys(Finbot.HEADERS).length;
+  if (Finbot.cacheGet && Finbot.cacheGet(schemaKey) === '1') {
     this._ensured = true;
     return;
   }
@@ -93,7 +94,7 @@ Finbot.Store.prototype.ensure = function () {
   this._ensureTab_(S.TAB_EXPENSE, S.COLUMNS[S.TAB_EXPENSE], 1);
   this._ensurePlan_();
   this._ensured = true;
-  if (Finbot.cachePut) Finbot.cachePut(Finbot.CACHE.SCHEMA, '1');
+  if (Finbot.cachePut) Finbot.cachePut(schemaKey, '1');
 };
 
 Finbot.Store.prototype._sheet_ = function (name) {
@@ -194,6 +195,9 @@ Finbot.Store.prototype._readAll_ = function (tab) {
       } else {
         row[h] = v === undefined || v === null ? '' : v;
         if (row[h] instanceof Date) row[h] = this._dateText_(h, row[h]);
+        if (tab === Finbot.HIDDEN.kv && h === 'v' && row[h] instanceof Date) {
+          row[h] = this._dateText_('day', row[h]);
+        }
         if (row[h] === '') {
           if (h === 'spend_category' || h === 'once_date' || h === 'last_sent' ||
               h === 'item_key' || h === 'brand' || h === 'item_type' || h === 'product' ||
@@ -295,6 +299,10 @@ Finbot.Store.prototype.insertHousehold = function (ownerId, createdAt) {
 
 Finbot.Store.prototype.countHouseholds = function () {
   return this._readAll_(Finbot.HIDDEN.households).length;
+};
+
+Finbot.Store.prototype.listHouseholds = function () {
+  return this._readAll_(Finbot.HIDDEN.households);
 };
 
 Finbot.Store.prototype.insertMember = function (m) {
@@ -533,10 +541,6 @@ Finbot.Store.prototype.upsertVisible = function (tab, key, row) {
   return this._writeTarget_(tab, row, key);
 };
 
-Finbot.Store.prototype.deleteVisible = function (tab, key) {
-  return this._deleteVisible_(tab, key);
-};
-
 Finbot.Store.prototype.listVisible = function (tabName) {
   var t = Finbot.Schema.TARGETS[tabName];
   var sh = this._targetSheet_(t);
@@ -697,14 +701,45 @@ Finbot.Store.prototype.markSeen = function (updateId) {
   this._append_(Finbot.HIDDEN.seen, { update_id: String(updateId), seen_at: Finbot.nowLocal().ts() });
 };
 
-Finbot.Store.prototype.pruneSeen = function (keepDays) {
+/** Rewrite a hidden log tab in a single setValues() call, keeping only rows with dateField >= cutoff. */
+Finbot.Store.prototype.pruneTabByDate = function (tab, dateField, keepDays) {
   keepDays = keepDays || 30;
-  var cut = Finbot.nowLocal().add({ days: -keepDays }).ts();
-  var tab = Finbot.HIDDEN.seen;
+  var sh = this._sheet_(tab);
+  if (!sh) return 0;
+  var last = sh.getLastRow();
+  if (last <= 1) return 0;
   var rows = this._readAll_(tab);
-  for (var i = rows.length - 1; i >= 0; i--) {
-    if (String(rows[i].seen_at) < cut) this._deleteRow_(tab, rows[i]._row);
-  }
+  if (!rows.length) return 0;
+  var cut = Finbot.nowLocal().add({ days: -keepDays }).ts();
+  var keep = rows.filter(function (r) { return String(r[dateField] || '') >= cut; });
+  var removed = rows.length - keep.length;
+  if (!removed) return 0;
+  var headers = Finbot.HEADERS[tab];
+  var oldCount = last - 1;
+  var out = keep.map(function (obj) {
+    return headers.map(function (h) {
+      var v = obj[h];
+      return v === null || v === undefined ? '' : v;
+    });
+  });
+  var emptyRow = headers.map(function () { return ''; });
+  while (out.length < oldCount) out.push(emptyRow.slice());
+  sh.getRange(2, 1, oldCount, headers.length).setValues(out);
+  this._invalidate_(tab);
+  return removed;
+};
+
+Finbot.Store.prototype.pruneSeen = function (keepDays) {
+  return this.pruneTabByDate(Finbot.HIDDEN.seen, 'seen_at', keepDays || 30);
+};
+
+Finbot.Store.prototype.pruneLogs = function (keepDays) {
+  keepDays = keepDays || 30;
+  var n = 0;
+  n += this.pruneTabByDate(Finbot.HIDDEN.seen, 'seen_at', keepDays);
+  n += this.pruneTabByDate(Finbot.HIDDEN.perf, 'ts', keepDays);
+  n += this.pruneTabByDate(Finbot.HIDDEN.notifyLog, 'ts', keepDays);
+  return n;
 };
 
 

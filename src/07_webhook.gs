@@ -177,10 +177,13 @@ Finbot.Webhook = (function () {
     return delivered;
   }
 
-  /** Send the household notices built while handling this update and log each one; a failure only logs. */
+  /** Send the household notices (and budget milestone alerts) built while handling this update. */
   function notifyOthers(app, store, token, updateId) {
     var list;
     try { list = app.buildNotices(); } catch (be) { return; }
+    var authorId = (app.notices && app.notices.length)
+      ? app.notices[0].m.user_id
+      : ((app.budgetAlerts && app.budgetAlerts.length) ? app.budgetAlerts[0].m.user_id : '');
     for (var i = 0; i < list.length; i++) {
       var n = list[i];
       var r;
@@ -193,7 +196,7 @@ Finbot.Webhook = (function () {
       store.recordNotify({
         ts: Finbot.nowLocal().ts(),
         update_id: String(updateId),
-        author_id: app.notices[0].m.user_id,
+        author_id: authorId,
         recipient_id: n.user_id,
         ok: r.ok ? 1 : 0,
         error_code: r.ok ? '' : (r.error_code || ''),
@@ -203,11 +206,18 @@ Finbot.Webhook = (function () {
   }
 
   function draftKeyboard(id) {
-    return { inline_keyboard: [[
-      { text: '✅ Lưu', callback_data: 'd:s:' + id },
-      { text: '✏️ Sửa', callback_data: 'd:e:' + id },
-      { text: '❌ Huỷ', callback_data: 'd:c:' + id }
-    ]] };
+    return {
+      inline_keyboard: [
+        [
+          { text: '✅ Lưu', callback_data: 'd:s:' + id },
+          { text: '✏️ Sửa', callback_data: 'd:e:' + id },
+          { text: '❌ Huỷ', callback_data: 'd:c:' + id }
+        ],
+        [
+          { text: '🔄 Đổi danh mục / Thu-Chi', callback_data: 'd:m:' + id }
+        ]
+      ]
+    };
   }
 
   /** Download a Telegram file as base64. The URL carries the bot token, so it is never logged. */
@@ -245,6 +255,7 @@ Finbot.Webhook = (function () {
     var markup = null;
     if (r.ok) {
       r.draft.user_id = req.userId;
+      r.draft.photo = photo;
       if (!r.draft.day) r.draft.day = today.isoDate(); // keep the date shown in the draft even if Lưu is tapped tomorrow
       if (Finbot.Gemini.saveDraft(chatId, draftId, r.draft)) {
         reply = app.draftText(r.draft, photo);
@@ -290,24 +301,21 @@ Finbot.Webhook = (function () {
       return [];
     }
     if (chat.type !== 'private' && String(text).charAt(0) !== '/') return [];
-    if (!isAllowed(frm.id) && String(text).split(/\s+/)[0].replace(/@.*$/, '').toLowerCase() !== '/join') {
-      // Optional allow-list. /join still goes through so an invited person can enter
-      // if An put them on ALLOWED later; if ALLOWED is set, reject others.
-      if (allowedList()) return Finbot.personalizeAll([Finbot.REJECT_TEXT], frm.id);
-    }
-    if (allowedList() && !isAllowed(frm.id) && !String(text).toLowerCase().replace(/@\w+/, '').startsWith('/join')) {
+    // Optional allow-list. /join still goes through so an invited person can enter
+    // if An put them on ALLOWED later; if ALLOWED is set, reject others.
+    if (allowedList() && !isAllowed(frm.id) && String(text).split(/\s+/)[0].replace(/@.*$/, '').toLowerCase() !== '/join') {
       return Finbot.personalizeAll([Finbot.REJECT_TEXT], frm.id);
     }
     return app.handle(frm.id, chat.id, name, text, chat.type || 'private');
   }
 
-  /** Inline-button tap. Runs inside the lock (Lưu writes the ledger); Telegram calls happen later. */
+  /** Inline-button tap. Runs inside the lock (Lưu / Hoàn tác / Đổi danh mục write the ledger); Telegram calls happen later. */
   function processCallback(app, cq) {
     var msg = cq.message || {};
     var chat = msg.chat || {};
     if (!cq.from || chat.type !== 'private') return null;
     if (allowedList() && !isAllowed(cq.from.id)) return { toast: '🔒', text: Finbot.REJECT_TEXT };
-    return app.handleDraftAction(cq.from.id, chat.id, cq.data);
+    return app.handleCallback(cq.from.id, chat.id, cq.data);
   }
 
   function finishCallback(token, cq, result) {
@@ -317,10 +325,30 @@ Finbot.Webhook = (function () {
     telegramCall(token, 'answerCallbackQuery', answer);
     if (!result || !cq.message) return;
     var chatId = cq.message.chat.id;
+    var msgId = cq.message.message_id;
+    if (result.editText) {
+      var editPayload = {
+        chat_id: chatId,
+        message_id: msgId,
+        text: Finbot.personalize(result.editText, uid),
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      };
+      if (result.markup) editPayload.reply_markup = result.markup;
+      telegramCall(token, 'editMessageText', editPayload);
+      return;
+    }
+    if (result.editMarkup) {
+      telegramCall(token, 'editMessageReplyMarkup', {
+        chat_id: chatId, message_id: msgId, reply_markup: result.editMarkup
+      });
+      if (result.text) send(token, chatId, Finbot.personalize(result.text, uid), result.markup || null);
+      return;
+    }
     telegramCall(token, 'editMessageReplyMarkup', {
-      chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] }
+      chat_id: chatId, message_id: msgId, reply_markup: { inline_keyboard: [] }
     });
-    send(token, chatId, Finbot.personalize(result.text, uid));
+    if (result.text) send(token, chatId, Finbot.personalize(result.text, uid), result.markup || null);
   }
 
   var MAX_ATTEMPTS = 3;
@@ -443,14 +471,17 @@ Finbot.Webhook = (function () {
     try {
       if (r.replies && r.replies.length && r.chatId != null) {
         for (var i = 0; i < r.replies.length; i++) {
-          if (!send(token, r.chatId, r.replies[i])) detail = 'send_failed';
+          var mk = (i === r.replies.length - 1 && app.replyMarkup) ? app.replyMarkup : null;
+          if (!send(token, r.chatId, r.replies[i], mk)) detail = 'send_failed';
         }
       }
       if (update.callback_query) {
         finishCallback(token, update.callback_query, r.cbResult);
         if (r.cbResult) detail = 'cb';
       }
-      if (app.notices) notifyOthers(app, r.store, token, update.update_id);
+      if ((app.notices && app.notices.length) || (app.budgetAlerts && app.budgetAlerts.length)) {
+        notifyOthers(app, r.store, token, update.update_id);
+      }
       if (app.aiRequest && r.chatId != null) {
         detail = runAi(app, token, r.chatId, String(update.update_id), app.aiRequest);
       }
@@ -523,7 +554,16 @@ Finbot.Webhook = (function () {
       var app = new Finbot.FinanceApp(store, Finbot.nowLocal);
       var due = app.dueReminders();
       for (var i = 0; i < due.length; i++) send(token, due[i][0], due[i][1]);
-      try { store.pruneSeen(30); } catch (e2) {}
+      var weekly = app.dueWeeklySummary();
+      for (var w = 0; w < weekly.length; w++) send(token, weekly[w][0], weekly[w][1]);
+      // Daily log maintenance (keep 30 days of _seen, _perf, _notify_log via single-write prune).
+      var pruneMarker = 'd:' + Finbot.nowLocal().isoDate();
+      if (store.getKv('last_prune_day', '') !== pruneMarker) {
+        try {
+          store.pruneLogs(30);
+          store.setKv('last_prune_day', pruneMarker);
+        } catch (e2) {}
+      }
     } catch (err) {
       if (typeof Logger !== 'undefined') Logger.log('tickReminders error: ' + err);
     } finally {

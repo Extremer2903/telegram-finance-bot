@@ -22,5 +22,7 @@ crons = ["* * * * *"]
 [vars]
 # Apps Script web app URL, no query string:
 EXEC_URL = "<YOUR_APPS_SCRIPT_EXEC_URL>"
-# hex SHA-256 of your webhook secret (compute locally: printf %s "$SECRET" | sha256sum)
-K_SHA256 = "<SHA256_OF_WEBHOOK_SECRET>"
+# Recommended: set WEBHOOK_SECRET via `npx wrangler secret put WEBHOOK_SECRET` (same value as GAS Script Property)
+# so Telegram can authenticate with header X-Telegram-Bot-Api-Secret-Token and no secret is ever stored in DO/D1.
+# Legacy fallback (only when WEBHOOK_SECRET secret is not set):
+# K_SHA256 = "<SHA256_OF_WEBHOOK_SECRET>"

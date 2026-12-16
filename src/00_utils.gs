@@ -149,6 +149,11 @@ Finbot.TzDate.prototype.cmp = function (other) {
   return this.toUtcMs() - other.toUtcMs();
 };
 
+/** 0 = Sunday, 1 = Monday, ..., 6 = Saturday. */
+Finbot.TzDate.prototype.dayOfWeek = function () {
+  return new Date(Date.UTC(this.y, this.m - 1, this.d)).getUTCDay();
+};
+
 Object.defineProperty(Finbot.TzDate.prototype, 'hour', {
   get: function () { return this.h; }
 });
@@ -219,23 +224,19 @@ Finbot.randomCode = function (n) {
   return out;
 };
 
-Finbot.toInt = function (v, dflt) {
-  if (v === '' || v === null || v === undefined) return dflt === undefined ? null : dflt;
-  var n = Number(v);
-  return isNaN(n) ? (dflt === undefined ? null : dflt) : n;
+Finbot.daysBetween = function (d1Iso, d2Iso) {
+  if (!d1Iso || !d2Iso) return 0;
+  var a = Finbot.parseIsoDate(d1Iso).toUtcMs();
+  var b = Finbot.parseIsoDate(d2Iso).toUtcMs();
+  return Math.round((b - a) / 86400000);
 };
 
 Finbot.blank = function (v) {
   return v === '' || v === null || v === undefined;
 };
 
-Finbot.nowMs = function () {
-  if (typeof Finbot._clock === 'function') return Finbot._clock().toUtcMs();
-  return Date.now();
-};
-
 Finbot.CACHE = {
-  SCHEMA: 'finbot_schema_ok_v1',
+  SCHEMA: 'finbot_schema_ok_v2',
   BRANDS: 'finbot_brands_v1',
   TTL: 21600
 };

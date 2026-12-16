@@ -59,8 +59,9 @@ Finbot.Gemini = (function () {
   function instruction(today, photo) {
     return [
       'Bạn trích xuất MỘT khoản thu/chi của một gia đình Việt Nam. Hôm nay là ' + today + ' (Asia/Ho_Chi_Minh).',
-      photo ? 'Đầu vào là ảnh hoá đơn: amount là số tiền cuối cùng phải trả (Tổng cộng/Thanh toán), sau giảm giá; ' +
-              'date là ngày in trên hoá đơn; merchant là tên cửa hàng; type là chi.'
+      photo ? 'Đầu vào là ảnh hoá đơn hoặc ảnh chụp chuyển khoản ngân hàng: amount là số tiền cuối cùng (Tổng cộng/Thanh toán/Số tiền giao dịch); ' +
+              'date là ngày trên ảnh; merchant là tên cửa hàng hoặc ngân hàng/người giao dịch; ' +
+              'type = thu nếu là ảnh nhận tiền / biến động số dư dấu + / lương / hoàn tiền, ngược lại type = chi.'
             : 'Đầu vào là một tin nhắn: k/nghìn/ngàn = 1.000; tr/triệu/củ = 1.000.000; "2tr5" = 2.500.000; ' +
               '"hôm qua"/"hôm kia" thì tính date từ hôm nay; merchant null nếu không có.',
       'type = thu nếu là tiền nhận vào (lương, thưởng, được cho...), ngược lại chi.',
@@ -75,12 +76,8 @@ Finbot.Gemini = (function () {
 
   function failure(code, ms) { return { ok: false, error: code, ms: ms || 0 }; }
 
-  /** One generateContent call. Returns {ok, data, ms} or {ok:false, error, ms}. Never throws. */
-  function generate(parts, today, photo) {
-    var key = prop('GEMINI_API_KEY');
-    if (!key) return failure('no_key');
-    if (typeof UrlFetchApp === 'undefined') return failure('no_fetch');
-    var model = prop('GEMINI_MODEL') || DEFAULT_MODEL;
+  /** One generateContent call with optional fallback model on 404/503. Returns {ok, data, ms} or {ok:false, error, ms}. Never throws. */
+  function callModel(model, key, parts, today, photo) {
     var config = { responseMimeType: 'application/json', responseJsonSchema: schema(), maxOutputTokens: 512 };
     // MINIMAL is the default and lowest-latency level on 3.5 Flash-Lite; other models may reject it.
     if (model === DEFAULT_MODEL) config.thinkingConfig = { thinkingLevel: 'MINIMAL' };
@@ -118,6 +115,23 @@ Finbot.Gemini = (function () {
     try { data = JSON.parse(text); } catch (e3) { return failure('bad_json', ms); }
     if (!data || typeof data !== 'object') return failure('bad_json', ms);
     return { ok: true, data: data, ms: ms };
+  }
+
+  function generate(parts, today, photo) {
+    var key = prop('GEMINI_API_KEY');
+    if (!key) return failure('no_key');
+    if (typeof UrlFetchApp === 'undefined') return failure('no_fetch');
+    var model = prop('GEMINI_MODEL') || DEFAULT_MODEL;
+    var r = callModel(model, key, parts, today, photo);
+    if (!r.ok && (r.error === 'http_404' || r.error === 'http_503')) {
+      var fb = prop('GEMINI_FALLBACK_MODEL');
+      if (fb && fb !== model) {
+        var r2 = callModel(fb, key, parts, today, photo);
+        r2.ms = (r.ms || 0) + (r2.ms || 0);
+        return r2;
+      }
+    }
+    return r;
   }
 
   function validDay(s, today) {

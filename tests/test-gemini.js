@@ -62,7 +62,7 @@ describe('Gemini request format', () => {
   it('posts to generateContent with header key, JSON mode and a strict schema; key never in URL or logs', () => {
     const env = setup();
     env.state.gemini = () => geminiBody({ amount: 500000, type: 'chi', category: 'an_uong', note: 'ăn lẩu với vợ', date: '2026-11-14', merchant: null });
-    const res = post(env, msgUpdate(10, OWNER_ID, { text: 'hôm qua ăn lẩu nửa triệu với vợ' }));
+    const res = post(env, msgUpdate(10, OWNER_ID, { text: 'hôm qua ăn lẩu với vợ hết mấy tờ xanh' }));
     assert.equal(res.content, 'ok');
     const g = calls(env, /generativelanguage/);
     assert.equal(g.length, 1);
@@ -79,7 +79,7 @@ describe('Gemini request format', () => {
     assert.deepEqual(sch.properties.type.enum, ['chi', 'thu']);
     assert.deepEqual(sch.properties.category.enum, Object.keys(env.ctx.Finbot.Parsing.CATEGORIES));
     // only the message itself is sent, never the ledger
-    assert.deepEqual(body.contents, [{ role: 'user', parts: [{ text: 'hôm qua ăn lẩu nửa triệu với vợ' }] }]);
+    assert.deepEqual(body.contents, [{ role: 'user', parts: [{ text: 'hôm qua ăn lẩu với vợ hết mấy tờ xanh' }] }]);
     assert.match(body.systemInstruction.parts[0].text, /Hôm nay là 2026-11-15/);
     const logs = env.mocks.Logger._logs.join('\n');
     assert.doesNotMatch(logs + JSON.stringify(env.store._readAll_(env.ctx.Finbot.HIDDEN.perf)), new RegExp(KEY));
@@ -97,7 +97,7 @@ describe('text fallback', () => {
   it('unparsed text -> draft with buttons, nothing saved until Lưu', () => {
     const env = setup();
     env.state.gemini = () => geminiBody({ amount: 500000, type: 'chi', category: 'an_uong', note: 'ăn lẩu với vợ', date: '2026-11-14', merchant: null });
-    post(env, msgUpdate(12, OWNER_ID, { text: 'hôm qua ăn lẩu nửa triệu với vợ' }));
+    post(env, msgUpdate(12, OWNER_ID, { text: 'hôm qua ăn lẩu với vợ hết mấy tờ xanh' }));
     assert.equal(visibleRows(env.store, 'Chi').length, 0);
     const sent = payloads(env, 'sendMessage').pop();
     assert.match(sent.text, /Em hiểu khoản này như sau/);
@@ -123,11 +123,11 @@ describe('text fallback', () => {
   it('category not in the list (or wrong kind) is re-derived locally', () => {
     const env = setup();
     env.state.gemini = () => geminiBody({ amount: 120000, type: 'chi', category: 'do_an_vat', note: 'đổ xăng xe máy', date: null, merchant: null });
-    post(env, msgUpdate(14, OWNER_ID, { text: 'xăng xe trăm hai' }));
+    post(env, msgUpdate(14, OWNER_ID, { text: 'xăng xe đầy bình hôm nay' }));
     post(env, cbUpdate(15, OWNER_ID, 'd:s:14'));
     assert.equal(txs(env, {})[0].category, 'di_chuyen');
     env.state.gemini = () => geminiBody({ amount: 15000000, type: 'thu', category: 'an_uong', note: 'lương tháng', date: null, merchant: null });
-    post(env, msgUpdate(16, OWNER_ID, { text: 'nhận lương mười lăm củ' }));
+    post(env, msgUpdate(16, OWNER_ID, { text: 'nhận lương tháng này rồi nhé' }));
     post(env, cbUpdate(17, OWNER_ID, 'd:s:16'));
     const inc = txs(env, { kind: 'income' })[0];
     assert.equal(inc.category, 'luong');
@@ -140,7 +140,7 @@ describe('text fallback', () => {
     assert.match(lastText(env), /Em chưa thấy số tiền/);
     assert.match(lastPerf(env).detail, /err:no_amount/);
     const env2 = setup({ noKey: true });
-    post(env2, msgUpdate(19, OWNER_ID, { text: 'hôm qua ăn lẩu nửa triệu' }));
+    post(env2, msgUpdate(19, OWNER_ID, { text: 'hôm qua ăn lẩu với vợ' }));
     assert.equal(calls(env2, /generativelanguage/).length, 0);
     assert.match(lastText(env2), /Em chưa thấy số tiền/);
     assert.match(lastPerf(env2).detail, /err:no_key/);
@@ -161,7 +161,7 @@ describe('Gemini failures never crash the webhook', () => {
     it(name + ' -> polite reply with honorific, ok body, error code in _perf', () => {
       const env = setup();
       env.state.gemini = handler;
-      const res = post(env, msgUpdate(20, MEMBER_ID, { text: 'mua đồ cho bé hết nửa triệu' }));
+      const res = post(env, msgUpdate(20, MEMBER_ID, { text: 'mua đồ cho bé xong rồi' }));
       assert.equal(res.content, 'ok');
       assert.match(lastText(env), /Xin lỗi chị, em không đọc được tin này lúc này\. Chị gõ tay giúp em nhé/);
       assert.equal(lastPerf(env).detail, 'ai=text gemini=' + lastPerf(env).detail.match(/gemini=(\d+)ms/)[1] + 'ms err:' + code);
@@ -307,7 +307,7 @@ describe('/undo (regression: Sheets returns ts/day as Date objects)', () => {
       assert.equal(visibleRows(env.store, 'Chi').length, 0);
 
       env.state.gemini = () => geminiBody(textDraft);
-      post(env, msgUpdate(63, uid, { text: 'đi ăn lẩu với vợ nửa triệu' }));
+      post(env, msgUpdate(63, uid, { text: 'đi ăn lẩu với vợ hôm nay' }));
       post(env, cbUpdate(64, uid, 'd:s:63'));
       env.state.gemini = () => geminiBody(receipt);
       post(env, msgUpdate(65, uid, { photo }));

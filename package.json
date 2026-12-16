@@ -3,9 +3,10 @@
   "private": true,
   "description": "Telegram family finance bot on Google Apps Script + Gemini, with an optional Cloudflare Worker queue proxy",
   "scripts": {
-    "test": "node --test --test-timeout=60000 tests/test-parsing.js tests/test-profit-brands.js tests/test-handlers.js tests/test-dedup.js tests/test-perf.js tests/test-pronouns-luxury.js tests/test-gemini.js tests/test-webhook-reliability.js tests/test-qa-regression.js tests/test-notify.js tests/test-r2.js tests/test-batch.js tests/test-r4-quantity.js",
-    "build": "python3 scripts/build_dist.py",
-    "check": "cat src/*.gs > /tmp/finbot-all.js && node --check /tmp/finbot-all.js && node --check proxy/worker.js"
+    "test": "node --test --test-timeout=60000 tests/test-parsing.js tests/test-profit-brands.js tests/test-handlers.js tests/test-dedup.js tests/test-perf.js tests/test-pronouns-luxury.js tests/test-gemini.js tests/test-webhook-reliability.js tests/test-qa-regression.js tests/test-notify.js tests/test-r2.js tests/test-batch.js tests/test-r4-quantity.js tests/test-v9-improvements.js",
+    "test:proxy": "node --experimental-sqlite proxy/test-worker.mjs",
+    "build": "node scripts/build_dist.mjs",
+    "check": "node scripts/check.mjs"
   },
   "license": "MIT"
 }
